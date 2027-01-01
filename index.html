@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>We Few: Agincourt</title>
+<meta name="description" content="A turn-based tactics game on a square grid. Lead a dozen named fighters at the battle of Agincourt, 1415, on either side. Free in the browser.">
+<meta property="og:title" content="We Few: Agincourt">
+<meta property="og:image" content="https://canonvault.github.io/games/img/we-few.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Cabin:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--az:#33362c;--deep:#1f211b;--pane:#474b3c;--line:#6f745d;--ink:#f3efe2;--soft:#c9c6b2;--red:#a8322a;--gold:#d9ae55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--az);color:var(--ink);font:16px/1.5 Cabin,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Grenze Gotisch',Georgia,serif;line-height:1.05;margin:0;font-weight:700}
+p{margin:0}
+button{font:700 16px Cabin,system-ui,sans-serif;color:var(--ink);background:var(--pane);border:2px solid var(--line);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:#fff}
+button.go{background:var(--red);border-color:var(--red)}
+button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding:0 16px}
+header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;padding:14px 0 10px}
+header h1{font-size:36px}
+header p{color:var(--soft)}
+#score{margin-left:auto;display:flex;gap:16px;font-weight:700}
+main{display:grid;grid-template-columns:auto minmax(290px,1fr);gap:18px;align-items:start;padding-bottom:28px}
+#board{display:block;border-radius:6px;cursor:pointer;touch-action:manipulation}
+#field{position:relative;justify-self:center}
+#stage{position:absolute;left:0;top:18%;width:100%;border-block:3px solid var(--gold);cursor:pointer;box-shadow:0 0 0 100vmax rgba(0,0,0,0),0 8px 40px rgba(0,0,0,.7)}
+#stage[hidden]{display:none}
+#side{display:flex;flex-direction:column;gap:12px}
+#panel{background:var(--deep);border-radius:8px;padding:16px;min-height:300px;display:flex;flex-direction:column;gap:12px}
+#panel h2{font-size:30px}
+.soft{color:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.who{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}
+.who canvas{width:84px;height:84px;background:#7c7348;border-radius:6px}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.st div{background:var(--az);border-radius:5px;padding:5px 8px;font-size:14px;color:var(--soft)}
+.st b{display:block;font-size:20px;line-height:1.1;color:#fff}
+.odds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.odds div{background:var(--az);border-radius:6px;padding:10px;border-top:5px solid var(--c)}
+.odds b{font-size:24px;display:block;line-height:1.15}
+ul{margin:0;padding-left:1.1em}
+#log{font-size:15px;color:var(--soft);min-height:3em}
+.band{background:#4a3a2b;color:#f3efe2;padding:clamp(28px,4vw,56px) 0}
+.band h2{font-size:38px;margin-bottom:16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px}
+.rules h3,.cast h3{font-size:23px}
+.band.b2{background:#51201b;color:#fff}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px 28px}
+.cast>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
+.cast canvas{width:64px;height:64px;background:#7c7348;border-radius:6px}
+.cast p{font-size:15px}
+.cast .f{color:#ffe0a3}
+footer{padding:22px 0 30px;color:var(--soft);font-size:15px}
+@media(min-width:1001px){#side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+@media(max-width:1000px){#score{justify-content:space-between;gap:8px;font-size:14px}main{grid-template-columns:minmax(0,1fr)}#board{margin:auto}#panel{min-height:0}header h1{font-size:30px}#score{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="w" id="game">
+<header><h1>We Few</h1><p>Agincourt, 25 October 1415</p><div id="score"></div></header>
+<main>
+  <div id="field"><canvas id="board" tabindex="0" role="application" aria-label="Battlefield grid. Arrow keys move the cursor, Enter selects, Escape cancels."></canvas><canvas id="stage" hidden aria-hidden="true"></canvas></div>
+  <div id="side">
+    <div id="panel"></div>
+    <div class="row" id="tools"></div>
+    <p id="log" role="status"></p>
+  </div>
+</main>
+</div>
+<section class="band"><div class="w"><h2>What decides this field</h2><div class="rules" id="rules"></div></div></section>
+<section class="band b2"><div class="w"><h2>The people, and what became of them</h2><div class="cast" id="cast"></div></div></section>
+<div class="w"><footer>Historical fiction. The named lords were at the battle, though a dozen figures stand in for thousands and their places are simplified. Characters marked “invented” stand for ordinary soldiers whose names we mostly don’t have. Chroniclers disagree about numbers and several details.</footer></div>
+
+<script>
+/*ENGINE*/
+const W=12,H=13,LAST=10;
+const MAP0=["............","w..........w","w..........w","w..mmmmmm..w","wwmmmmmmmmww","wwmmmmmmmmww","wwwmmmmmmwww","wwwmmmmmmwww","wwss.mm.ssww","ww........ww","w..........w","w..........w","....cccc...."];
+const TER={'.':['Open ground','No effect.'],m:['Ploughed mud','Armoured foot and horses wade: slow, clumsy, and easily struck twice.'],w:['Woods','+20 dodge. Horses cannot enter.'],s:['Stakes','+15 dodge. Horses cannot enter, and a charge into them wounds the rider.'],c:['Camp','Heals 3 at the start of your turn.']};
+const CLS={
+ foot:{n:'Man-at-arms',hp:24,pow:13,def:8,hit:85,avo:5,spd:6,mov:4,r:[1,1]},
+ bow:{n:'Longbowman',hp:17,pow:12,mel:10,def:3,hit:85,avo:15,spd:8,mov:4,r:[1,3]},
+ xbow:{n:'Crossbowman',hp:18,pow:13,mel:8,def:4,hit:80,avo:10,spd:4,mov:4,r:[1,3]},
+ horse:{n:'Mounted knight',hp:22,pow:13,def:6,hit:85,avo:10,spd:9,mov:7,r:[1,1]},
+ heal:{n:'Surgeon',hp:16,pow:5,def:3,hit:75,avo:15,spd:7,mov:5,r:[1,1]}};
+const DATA=[
+ // id, name, side, class, x, y, overrides, trait, trait text, shield colours, bio, fate, invented
+ ['henry','Henry V','E','foot',5,9,{hp:28,pow:14},'lead','Allies within 2 tiles: +10 hit, +1 damage.',['#2f4479','#98291f'],'King of England, about 29 years old, fighting on foot in the front line.','Survived, though a blow dented his helmet.'],
+ ['york','Edward of York','E','foot',4,9,{hp:30},'','Stout: extra health.',['#2f4479','#c39a3e'],'Duke of York, leading the right of the line.','Killed, the highest-ranking English death.'],
+ ['camoys','Lord Camoys','E','foot',7,9,{},'steady','If he did not move on his last turn: +3 armour.',['#c39a3e','#98291f'],'The veteran baron trusted with the left.','Survived, and was made a Knight of the Garter.'],
+ ['glos','Humphrey of Gloucester','E','foot',5,10,{},'bro','Beside Henry, both gain +2 armour.',['#2f4479','#d2cbb8'],'The king’s youngest brother.','Badly wounded. Henry is said to have stood over him until he was carried off.'],
+ ['gam','Dafydd Gam','E','foot',6,9,{pow:14},'guard','Beside Henry: +3 damage.',['#d2cbb8','#222222'],'A Welsh captain loyal to the English crown.','Killed. Later tradition says he was knighted as he lay dying.'],
+ ['erp','Sir Thomas Erpingham','E','bow',2,9,{hp:20,def:5},'now','Archers within 2 tiles: +2 damage.',['#49683f','#d2cbb8'],'The old knight who marshalled the archers and threw his baton in the air to signal.','Survived.'],
+ ['hob','Hob Carter','E','bow',2,8,{},'','Carries stakes.',null,'A Cheshire archer.','',1],
+ ['will','Will Fletcher','E','bow',3,8,{hit:95},'','Keen eye: +10 hit.',null,'A Kentish archer, paid sixpence a day.','',1],
+ ['ned','Ned Thatcher','E','bow',8,8,{hp:20},'','Tough: extra health.',null,'A Lancashire archer.','',1],
+ ['ieuan','Ieuan ap Rhys','E','bow',9,8,{mov:5},'','Light-footed: moves 5.',null,'An archer of south Wales.','',1],
+ ['mors','Thomas Morstede','E','heal',6,10,{},'heal','Heals an adjacent ally for 10.',null,'The king’s surgeon, contracted with a small team for the campaign.','Survived, and became a leading London surgeon.'],
+ ['alb','Charles d’Albret','F','foot',5,2,{hp:28,pow:14},'lead','Allies within 2 tiles: +10 hit, +1 damage.',['#98291f','#98291f'],'Constable of France and nominal commander.','Killed.'],
+ ['bou','Marshal Boucicaut','F','foot',6,2,{hp:26},'mud','Veteran: mud does not hamper his fighting.',['#d2cbb8','#98291f'],'The most famous knight of the age. He had advised caution.','Captured. Died in England in 1421.'],
+ ['orl','Charles of Orléans','F','foot',4,2,{hit:95},'','Eager: +10 hit.',['#37538c','#d2cbb8'],'A duke aged 20, and a gifted poet.','Found under a heap of bodies. A prisoner for 25 years, he wrote much of his poetry in captivity.'],
+ ['ale','John of Alençon','F','foot',7,2,{pow:14},'oath','+4 damage against Henry.',['#37538c','#98291f'],'The duke said to have cut his way to the king.','Killed.'],
+ ['ven','Louis of Vendôme','F','foot',3,1,{},'','Solid, with no special skill.',['#d2cbb8','#37538c'],'Count of Vendôme, leading the left wing on foot.','Captured.'],
+ ['jeh','Jehan le Roux','F','foot',8,1,{},'','Solid, with no special skill.',null,'A poor squire from Picardy in borrowed plate.','',1],
+ ['cli','Clignet de Brébant','F','horse',1,3,{hp:24},'','Hardy: extra health.',['#98291f','#d2cbb8'],'Led one of the wings meant to ride down the archers.','Survived.'],
+ ['gas','Gaspard','F','horse',2,2,{},'','Charges hard.',null,'A rider of the wing.','',1],
+ ['sav','Guillaume de Saveuse','F','horse',10,3,{},'bold','Charge deals +2 more damage.',['#98291f','#c39a3e'],'Led the other mounted wing, out in front of his men.','Killed among the stakes.'],
+ ['ren','Renaud','F','horse',9,2,{},'','Charges hard.',null,'A rider of the wing.','',1],
+ ['ram','David de Rambures','F','xbow',5,0,{hit:90},'','Master of crossbows: +10 hit.',['#c39a3e','#98291f'],'Master of the crossbowmen, who were pushed to the rear and barely used.','Killed, with sons of his.'],
+ ['col','Colin','F','xbow',6,0,{},'','Steady shot.',null,'A crossbowman from Artois.','',1]];
+const LATE=['bra','Anthony of Brabant','F','foot',5,0,{def:5,mov:5,spd:8,pow:14},'','Half-armed: fast, with light armour.',['#222222','#c39a3e'],'A duke who rode so hard to get there that he wore a trumpeter’s banner as a surcoat.','Arrived late. Captured, then killed.'];
+const TOUGH={E:3,F:6};
+const mk=d=>{const c=CLS[d[3]],hp=(d[6].hp||c.hp)+TOUGH[d[2]];return{id:d[0],name:d[1],side:d[2],cls:d[3],x:d[4],y:d[5],...c,...d[6],hp,mhp:hp,trait:d[7],tt:d[8],arms:d[9],stakes:d[3]==='bow'?1:0,acted:false,stood:true}};
+const META={};[...DATA,LATE].forEach(d=>META[d[0]]={name:d[1],side:d[2],cls:d[3],arms:d[9],bio:d[10],fate:d[11],inv:d[12]});
+const newGame=player=>({player,turn:1,side:'E',phase:'deploy',units:DATA.map(mk),map:MAP0.map(r=>r.split('')),won:null,dead:[]});
+const live=(S,s)=>S.units.filter(u=>u.hp>0&&(!s||u.side===s));
+const at=(S,x,y)=>S.units.find(u=>u.hp>0&&u.x===x&&u.y===y);
+const D4=[[0,-1],[1,0],[0,1],[-1,0]],inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H,K=(x,y)=>y*W+x,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+function cost(u,t){if(u.cls==='horse')return t==='w'||t==='s'?99:t==='m'?2:1;if(t==='m')return u.cls==='foot'?2:1;if(t==='w')return 2;return 1}
+function reach(S,u,mov=u.mov){
+  const out=new Map([[K(u.x,u.y),{x:u.x,y:u.y,c:0,n:0,p:null}]]),q=[out.get(K(u.x,u.y))];
+  while(q.length){q.sort((a,b)=>a.c-b.c);const o=q.shift();
+    for(const[dx,dy]of D4){const x=o.x+dx,y=o.y+dy;if(!inb(x,y))continue;const c=o.c+cost(u,S.map[y][x]);if(c>mov)continue;
+      const v=at(S,x,y);if(v&&v.side!==u.side)continue;const k=K(x,y),h=out.get(k);if(h&&h.c<=c)continue;
+      const n={x,y,c,n:o.n+1,p:o};out.set(k,n);q.push(n)}}
+  for(const[k,o]of out){const v=at(S,o.x,o.y);o.stop=!v||v===u}
+  return out}
+const inR=(u,d)=>d>=u.r[0]&&d<=u.r[1];
+const bogged=(S,u,p)=>S.map[p.y][p.x]==='m'&&(u.cls==='foot'||u.cls==='horse')&&u.trait!=='mud';
+// stats one fighter brings against another; p and q are their tiles
+function side(S,a,p,d,q,charge){
+  const notes=[],al=live(S,a.side).filter(u=>u!==a),gap=Math.abs(p.x-q.x)+Math.abs(p.y-q.y);
+  let pow=gap===1&&a.mel?a.mel:a.pow,hit=a.hit,def=d.def;
+  if(al.some(u=>u.trait==='lead'&&dist(u,p)<=2)){hit+=10;pow++;notes.push('Commander near +10 hit, +1')}
+  if(a.cls==='bow'&&al.some(u=>u.trait==='now'&&dist(u,p)<=2)){pow+=2;notes.push('Erpingham’s signal +2')}
+  const near=al.filter(u=>dist(u,p)===1).length;
+  if(near>=3){hit-=20;notes.push('Crowded −20 hit')}else if(near){hit+=10;notes.push('In line +10 hit')}
+  if(bogged(S,a,p)){hit-=10;notes.push('Bogged −10 hit')}
+  if(gap>1&&d.cls==='horse'&&a.cls!=='foot'){pow+=5;notes.push('Arrows against horses +5')}
+  if(gap===1&&a.cls==='bow'&&d.cls==='foot'&&bogged(S,d,q)){pow+=4;notes.push('Mallet on a bogged knight +4')}
+  if(a.cls==='xbow'&&gap>1){def=Math.floor(def/2);notes.push('Bolt pierces half the armour')}
+  if(charge){const v=a.trait==='bold'?7:5;pow+=v;notes.push('Charge +'+v)}
+  if(a.trait==='guard'&&al.some(u=>u.id==='henry'&&dist(u,p)===1)){pow+=3;notes.push('King’s guard +3')}
+  if(a.trait==='oath'&&d.id==='henry'){pow+=4;notes.push('Sworn against Henry +4')}
+  if(gap===1){const o=at(S,2*q.x-p.x,2*q.y-p.y);if(o&&o.side===a.side&&o!==a){pow+=3;notes.push('Pincer +3')}}
+  const dl=live(S,d.side).filter(u=>u!==d);
+  if(d.trait==='steady'&&d.stood)def+=3;
+  if((d.trait==='bro'&&dl.some(u=>u.id==='henry'&&dist(u,q)===1))||(d.id==='henry'&&dl.some(u=>u.trait==='bro'&&dist(u,q)===1)))def+=2;
+  let av=d.avo;const t=S.map[q.y][q.x];if(t==='w')av+=20;if(t==='s')av+=15;
+  if(bogged(S,d,q)){av-=10}
+  return{dmg:Math.max(1,pow-def),hit:Math.max(10,Math.min(100,hit-av)),notes,spd:a.spd-(bogged(S,a,p)?4:0)}}
+function forecast(S,a,d,p={x:a.x,y:a.y},steps=0){
+  const q={x:d.x,y:d.y},gap=Math.abs(p.x-q.x)+Math.abs(p.y-q.y),st=S.map[q.y][q.x]==='s';
+  const ch=a.cls==='horse'&&steps>=3&&!st&&S.map[p.y][p.x]!=='m';
+  const A=side(S,a,p,d,q,ch),B=side(S,d,q,a,p,false),can=inR(d,gap);
+  const spike=a.cls==='horse'&&gap===1&&st?6:0;if(spike)A.notes.push('Stakes wound the rider: 6');
+  return{a:{...A,n:A.spd-B.spd>=4&&a.cls!=='xbow'?2:1},b:{...B,n:can?(B.spd-A.spd>=4&&d.cls!=='xbow'?2:1):0},spike}}
+function fight(S,a,d,steps,rnd=Math.random){
+  const f=forecast(S,a,d,undefined,steps),ev=[];
+  const hurt=(t,dm,by,kind)=>{t.hp=Math.max(0,t.hp-dm);ev.push({by:by&&by.id,to:t.id,dm,hit:true,kind,hp:t.hp});if(!t.hp)S.dead.push({id:t.id,turn:S.turn})};
+  const sw=(x,y,z)=>{if(!x.hp||!y.hp)return;if(rnd()*100<z.hit)hurt(y,z.dmg,x);else ev.push({by:x.id,to:y.id,hit:false,hp:y.hp})};
+  if(f.spike)hurt(a,f.spike,null,'stakes');
+  sw(a,d,f.a);if(f.b.n)sw(d,a,f.b);if(f.a.n>1)sw(a,d,f.a);if(f.b.n>1)sw(d,a,f.b);
+  check(S);return ev}
+const lost=(S,s)=>S.units.filter(u=>u.side===s&&u.hp<=0).length;
+function check(S){if(S.won)return;if(S.units.find(u=>u.id==='henry').hp<=0)S.won={s:'F',why:'Henry has fallen, and the English line breaks.'};
+  else if(lost(S,'F')>=9)S.won={s:'E',why:'Nine French captains are down. The rest quit the field.'};
+  else if(lost(S,'E')>=7)S.won={s:'F',why:'Seven of the English have fallen. The line is gone.'}}
+function endSide(S){
+  if(S.won)return null;let late=null;
+  S.side=S.side==='E'?'F':'E';
+  if(S.side==='E'){S.turn++;if(S.turn>LAST){S.turn=LAST;S.won={s:'E',why:'Dusk. The English still hold the field.'};return null}}
+  if(S.side==='F'&&S.turn===4){const u=mk(LATE);for(const x of[5,6,4,7,3,8])if(!at(S,x,0)){u.x=x;S.units.push(u);late=u;break}}
+  for(const u of live(S,S.side)){u.acted=false;if(S.map[u.y][u.x]==='c')u.hp=Math.min(u.mhp,u.hp+3)}
+  return late}
+function field(S,u,targets){ // walking cost from every tile to the nearest target
+  const d=new Map(),q=targets.map(t=>({x:t.x,y:t.y,c:0}));q.forEach(o=>d.set(K(o.x,o.y),0));
+  while(q.length){q.sort((a,b)=>a.c-b.c);const o=q.shift();for(const[dx,dy]of D4){const x=o.x+dx,y=o.y+dy;if(!inb(x,y))continue;const c=o.c+(o.c===0?1:cost(u,S.map[o.y][o.x]));if(c>90)continue;const k=K(x,y);if(d.has(k)&&d.get(k)<=c)continue;d.set(k,c);q.push({x,y,c})}}
+  return d}
+function value(S,u,t,o){const f=forecast(S,u,t,o,o.n),A=f.a,B=f.b,ex=A.dmg*A.n*A.hit/100,ba=B.dmg*B.n*B.hit/100+f.spike;
+  let v=ex+(A.dmg>=t.hp?14*A.hit/100:A.dmg*A.n>=t.hp?8*A.hit/100:0)-.6*ba-(ba>=u.hp?10:0);
+  if(t.id==='henry')v+=4;if(t.cls==='bow'||t.cls==='heal')v+=1;
+  const g=S.map[o.y][o.x];if(g==='s'||g==='w')v+=2;if(bogged(S,u,o))v-=2;
+  if(u.r[1]>1)v-=1.5*live(S).filter(e=>e.side!==u.side&&dist(e,o)===1).length;
+  return v}
+function think(S,u){
+  const R=[...reach(S,u).values()].filter(o=>o.stop),foe=live(S).filter(e=>e.side!==u.side),hold=u.side==='E';
+  const here=R.find(o=>o.n===0);
+  if(u.cls==='heal'){let b=null;for(const a of live(S,u.side))if(a!==u&&a.mhp-a.hp>=5)for(const o of R)if(dist(a,o)===1){const v=a.mhp-a.hp+(a.id==='henry'?5:0)-4*foe.filter(e=>dist(e,o)<=1).length;if(!b||v>b.v)b={v,o,heal:a}}
+    if(b)return b;const h=S.units.find(a=>a.id==='henry');return{o:R.filter(o=>!foe.some(e=>dist(e,o)<=2)).sort((a,b)=>Math.abs(dist(h,a)-2)-Math.abs(dist(h,b)-2)||a.n-b.n)[0]||here}}
+  let b=null;
+  for(const o of R){if(hold&&o.y<7)continue;for(const t of foe)if(inR(u,dist(o,t))){const v=value(S,u,t,o)-(hold&&u.cls==='foot'?Math.max(0,9-o.y)*1.5:0)-o.n*.05;if(!b||v>b.v)b={v,o,t}}}
+  if(b&&b.v>(hold?0:-3))return b;
+  if(hold){if(u.cls==='foot'&&u.hp<u.mhp*.4)return{o:R.slice().sort((a,b)=>b.y-a.y||a.n-b.n)[0]};return{o:here}}
+  const d=field(S,u,foe);return{o:R.sort((a,b)=>(d.get(K(a.x,a.y))??999)-(d.get(K(b.x,b.y))??999)||a.c-b.c)[0]}}
+const order=(S,s)=>{const r={horse:0,bow:1,xbow:1,foot:2,heal:3},f=live(S).filter(e=>e.side!==s);return live(S,s).sort((a,b)=>r[a.cls]-r[b.cls]||Math.min(...f.map(e=>dist(e,a)))-Math.min(...f.map(e=>dist(e,b))))};
+function place(u,o){u.stood=o.n===0;u.x=o.x;u.y=o.y;u.acted=true}
+function simulate(){const S=newGame('E');S.phase='play';while(!S.won){for(const u of order(S,S.side)){if(!u.hp||S.won)continue;const t=think(S,u);place(u,t.o);if(t.heal)t.heal.hp=Math.min(t.heal.mhp,t.heal.hp+10);else if(t.t)fight(S,u,t.t,t.o.n)}endSide(S)}return S}
+/*END ENGINE*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('board'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SN={E:'English',F:'French'},SC={E:'#c8392c',F:'#3f7bd9'},KEY='we-few-1';
+let S=newGame('E'),T=48,ui={},busy=false,danger=false,terr=false,vis={},floats=[],cur=null,ground=null;
+/* ---------- drawing ---------- */
+const P=(c,pts,f)=>{c.fillStyle=f;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill()};
+const E=(c,x,y,a,b,f,r=0)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,7);c.fill()};
+const L=(c,pts,s,w)=>{c.strokeStyle=s;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()};
+function shield(c,x,y,s,a){c.save();c.translate(x,y);c.scale(s,s);const sh=()=>{c.beginPath();c.moveTo(-11,-13);c.lineTo(11,-13);c.lineTo(11,2);c.quadraticCurveTo(9,12,0,17);c.quadraticCurveTo(-9,12,-11,2);c.closePath()};sh();c.save();c.clip();c.fillStyle=a[0];c.fillRect(-12,-14,24,32);c.fillStyle=a[1];c.fillRect(0,-14,12,15);c.fillRect(-12,1,12,18);c.restore();sh();c.strokeStyle='#1a1410';c.lineWidth=2.5;c.stroke();c.restore()}
+function torso(c,u,y=0){const e=u.side==='E',b=e?'#cdc4ad':'#37538c',sh=e?'#a0977f':'#273d6a';
+  P(c,[[-15,-14+y],[15,-14+y],[18,22+y],[-18,22+y]],b);P(c,[[5,-14+y],[15,-14+y],[18,22+y],[7,22+y]],sh);
+  if(e){c.fillStyle='#98291f';c.fillRect(-3,-14+y,6,36);c.fillRect(-16,-4+y,32,6)}else{for(const[a,b2]of[[-8,-5],[8,-5],[0,7],[-10,15],[11,15]])E(c,a,b2+y,2.6,3.4,'#c39a3e')}
+  L(c,[[-16,8+y],[16,8+y]],'#3a2413',3)}
+function helm(c,u,y=0){const k=u.cls;
+  E(c,0,-24+y,9,10,'#c79a78');
+  if(k==='foot'||k==='horse'){P(c,[[-12,-18+y],[-12,-30+y],[-4,-43+y],[4,-43+y],[12,-30+y],[12,-18+y],[6,-12+y],[-6,-12+y]],'#a3a9ab');P(c,[[2,-43+y],[12,-30+y],[12,-18+y],[6,-12+y],[3,-12+y]],'#6f767a');c.fillStyle='#1d222b';c.fillRect(-9,-27+y,18,3.5)}
+  else if(k==='heal'){P(c,[[-12,-24+y],[-10,-37+y],[10,-37+y],[12,-24+y]],'#54303f');E(c,-3,-22+y,1.4,1.8,'#222');E(c,4,-22+y,1.4,1.8,'#222')}
+  else{E(c,0,-29+y,15,4.5,'#6f767a');c.fillStyle='#a3a9ab';c.beginPath();c.arc(0,-30+y,9,Math.PI,0);c.fill();E(c,-3,-22+y,1.4,1.8,'#222');E(c,4,-22+y,1.4,1.8,'#222')}
+  if(u.id==='henry')P(c,[[-11,-32+y],[-13,-45+y],[-6,-39+y],[0,-48+y],[6,-39+y],[13,-45+y],[11,-32+y]],'#c39a3e')}
+// Painted characters: id -> [width, height, x of the feet]. Files are art/<id>.png, drawn facing the enemy.
+const ART={},STAND={E_foot:'gam',F_foot:'alb',E_bow:'will',F_horse:'blue',F_xbow:'col'},PIC={},SMALL={};
+/* three-pose characters: k height in board units, f [x in strip, w, h, foot x, foot y] for ready/windup/strike, s the same for the board picture */
+const POSE={alb:{k:122,f:[[0,359,462,201,460],[363,403,446,232,445],[770,479,439,287,438]],s:[168,213,93,206]},
+gam:{k:122,f:[[0,372,462,134,461],[376,320,567,186,566],[700,413,429,141,433]],s:[174,213,64,206]},
+col:{k:122,f:[[0,279,462,163,461],[283,316,448,201,453],[603,291,463,173,462]],s:[133,213,77,206]},
+mors:{k:122,f:[[0,182,462,94,461],[186,217,440,108,441],[407,304,426,127,427]],s:[91,213,47,206]},
+henry:{k:122,f:[[0,323,464,143,461],[327,276,527,142,525],[607,443,449,165,448]],s:[152,214,68,206]},
+will:{k:122,f:[[0,284,468,109,467],[288,325,567,114,566],[617,302,567,117,566]],s:[135,215,53,209]},
+sav:{k:128,f:[[0,368,616,194,613],[372,389,609,208,611],[765,491,400,231,406]],s:[172,280,90,273]},
+blue:{k:128,f:[[0,368,616,194,613],[372,389,609,208,611],[765,491,400,231,406]],s:[172,280,90,273]}},STRIP={},FACE={};
+const load=(k,src,box)=>{const i=new Image();i.onload=()=>{box[k]=i;if(ground)draw();if(box!==SMALL)document.querySelectorAll('#panel,#cast').forEach(faces)};i.src='art/'+src};
+for(const k in POSE){load(k,k+'-a.webp',STRIP);load(k,k+'-b.png',SMALL);load(k,k+'-p.png',FACE)}
+const ready=k=>POSE[k]?STRIP[k]&&SMALL[k]&&FACE[k]:PIC[k],posed=u=>!!POSE[artOf(u)];
+const artOf=u=>{const k=ART[u.id]||POSE[u.id]?u.id:STAND[u.side+'_'+u.cls];return k&&ready(k)?k:null};
+for(const k in ART){const i=new Image();i.onload=()=>{PIC[k]=i;if(ground)draw();document.querySelectorAll('#panel,#cast').forEach(faces)};i.src='art/'+k+'.png';const j=new Image();j.onload=()=>{SMALL[k]=j;if(ground)draw()};j.src='art/'+k+'-s.png'}
+function figure(c,x,y,s,u,big,pose=0){const k=artOf(u);if(k&&POSE[k]){const P=POSE[k],g=y+46*s;c.imageSmoothingQuality='high';
+  if(big){const[sx,w,h,ax,ay]=P.f[pose],z=P.k*s/460;c.drawImage(STRIP[k],sx,0,w,h,x-ax*z,g-ay*z,w*z,h*z)}
+  else{const[w,h,ax,ay]=P.s,z=(u.cls==='horse'?124:P.k)*s/200;E(c,x,y+42*s,(u.cls==='horse'?36:24)*s,6*s,'rgba(20,14,6,.45)');c.drawImage(SMALL[k],x-ax*z,g-ay*z,w*z,h*z)}
+  if(k!==u.id&&u.arms&&!big)shield(c,x-27*s,y+22*s,.95*s,u.arms);return}
+if(k){const[w,h,f]=ART[k],z=122*s/h;if(!big)E(c,x,y+42*s,24*s,6*s,'rgba(20,14,6,.45)');c.imageSmoothingQuality='high';const q=big?0:SMALL[k],o=q?10*h/200*z:0;c.drawImage(q||PIC[k],x-f*z-o,y+46*s-h*z-o,w*z+2*o,h*z+2*o);if(k!==u.id&&u.arms)shield(c,x-27*s,y+22*s,.95*s,u.arms);return}
+  c.save();c.translate(x,y);c.scale(s*(u.side==='F'?-1:1),s);
+  if(!big)E(c,0,42,u.cls==='horse'?36:22,6,'rgba(30,18,8,.35)');
+  if(u.cls==='horse'){const b='#47301f';
+    for(const a of[-20,-11,13,22])L(c,[[a,18],[a+2,40]],'#2c1c10',6);
+    E(c,0,12,31,15,b);P(c,[[18,8],[27,-20],[38,-22],[33,14]],b);P(c,[[26,-20],[36,-26],[50,-10],[45,-4],[32,-9]],b);P(c,[[30,-24],[33,-34],[37,-24]],b);E(c,39,-15,1.7,1.7,'#fff');
+    P(c,[[-32,6],[-33,31],[-17,26],[-5,31],[8,26],[21,30],[24,4]],'#37538c');for(const a of[-24,-10,6])E(c,a,17,2.6,3.4,'#c39a3e');L(c,[[-31,4],[-40,24]],'#2b190d',5);
+    c.save();c.translate(-3,-9);c.scale(.72,.72);torso(c,u);helm(c,u);c.restore();
+    L(c,[[-14,-4],[48,-44]],'#8a5a30',4);P(c,[[46,-47],[59,-51],[50,-40]],'#bcc2c2');if(u.arms)shield(c,-11,-5,.72,u.arms)}
+  else{c.fillStyle='#39414c';c.fillRect(-12,20,9,20);c.fillRect(3,20,9,20);torso(c,u);helm(c,u);
+    if(u.cls==='foot'){L(c,[[22,36],[22,-40]],'#8a5a30',4);P(c,[[22,-38],[35,-42],[36,-25],[22,-29]],'#bcc2c2');P(c,[[22,-35],[13,-32],[22,-29]],'#7f8687');P(c,[[19,-40],[22,-51],[25,-40]],'#bcc2c2');E(c,20,2,5,5,'#6f767a');if(u.arms)shield(c,-16,4,1,u.arms)}
+    if(u.cls==='bow'){c.strokeStyle='#7a4a22';c.lineWidth=4;c.beginPath();c.arc(4,-2,38,-1.15,1.15);c.stroke();L(c,[[19,-37],[19,33]],'#fff',1.3);L(c,[[2,-2],[46,-2]],'#4a2d16',2);E(c,20,-2,4.5,4.5,'#c79a78');if(u.arms)shield(c,-15,10,.7,u.arms)}
+    if(u.cls==='xbow'){L(c,[[0,0],[36,0]],'#7a4a22',6);c.strokeStyle='#39414c';c.lineWidth=4;c.beginPath();c.arc(20,0,18,-1.2,1.2);c.stroke();E(c,14,2,4.5,4.5,'#c79a78');if(u.arms)shield(c,-15,10,.7,u.arms)}
+    if(u.cls==='heal'){c.fillStyle='#7a4a22';c.fillRect(8,8,22,16);c.fillStyle='#fff';c.fillRect(17,10,4,12);c.fillRect(13,14,12,4)}}
+  c.restore()}
+const rn=(x,y,i)=>{const v=Math.sin(x*127.1+y*311.7+i*74.7)*43758.5;return v-Math.floor(v)};
+const art=new Image();art.onload=()=>{if(ground){paint();draw()}};art.src='art/map.jpg';
+const TINT={m:'rgba(150,80,30,.5)',w:'rgba(20,70,35,.6)',c:'rgba(235,225,195,.4)',s:'rgba(230,180,90,.4)'};
+function paint(){ground=document.createElement('canvas');const r=devicePixelRatio||1;ground.width=W*T*r;ground.height=H*T*r;const c=ground.getContext('2d'),ok=art.complete&&art.naturalWidth;c.scale(r*T/48,r*T/48);const t=48;
+  c.fillStyle='#7c7348';c.fillRect(0,0,W*t,H*t);c.imageSmoothingQuality='high';if(ok)c.drawImage(art,0,0,W*t,H*t);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const m=S.map[y][x],X=x*t,Y=y*t;
+    if((terr||!ok)&&TINT[m]){c.fillStyle=TINT[m];c.fillRect(X,Y,t,t)}
+    if(m==='s')for(let i=0;i<4;i++){const a=X+5+i*11;L(c,[[a+4,Y+44],[a+17,Y+39]],'rgba(15,12,6,.4)',4);L(c,[[a,Y+43],[a+6,Y+15]],'#3f2c1b',5.5);L(c,[[a-1,Y+42],[a+5,Y+15]],'#6d5138',2);P(c,[[a+3,Y+17],[a+9,Y+4],[a+9,Y+18]],'#b99b6c')}}
+  c.lineWidth=1;c.strokeStyle='rgba(20,18,10,.28)';c.beginPath();for(let i=0;i<=W;i++){c.moveTo(i*t,0);c.lineTo(i*t,H*t)}for(let i=0;i<=H;i++){c.moveTo(0,i*t);c.lineTo(W*t,i*t)}c.stroke()}
+let big=false;try{big=localStorage.getItem('we-few-big')==='1'}catch{}
+function size(){const vw=document.documentElement.clientWidth,narrow=vw<=1000,w=vw-32,room=(w-328)/W,fit=(innerHeight-84)/H;
+  const t=narrow?Math.min(w/W,big?84:Math.max(54,fit)):Math.min(room,big?100:Math.max(54,fit));T=Math.floor(t);$('game').style.maxWidth=narrow?'':W*T+50+Math.min(480,Math.max(310,w-18-W*T))+'px';const r=devicePixelRatio||1;cv.width=W*T*r;cv.height=H*T*r;cv.style.width=W*T+'px';cv.style.height=H*T+'px';paint();draw()}
+function draw(){const r=devicePixelRatio||1;g.setTransform(1,0,0,1,0,0);g.drawImage(ground,0,0);g.setTransform(r,0,0,r,0,0);
+  const box=(x,y,f,s)=>{g.fillStyle=f;g.fillRect(x*T+1,y*T+1,T-2,T-2);if(s){g.strokeStyle=s;g.lineWidth=2;g.strokeRect(x*T+2,y*T+2,T-4,T-4)}};
+  if(S.phase==='deploy'){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(zone(x,y))box(x,y,'rgba(255,255,255,.2)')}
+  if(danger)for(const k of ui.dz||[])box(k%W,Math.floor(k/W),'rgba(226,58,46,.3)');
+  if(ui.tiles)for(const o of ui.tiles)box(o.x,o.y,'rgba(90,145,255,.25)','rgba(205,222,255,.6)');
+  if(ui.hit)for(const k of ui.hit)box(k%W,Math.floor(k/W),'rgba(210,50,38,.36)','rgba(255,190,180,.8)');
+  if(ui.spot)for(const o of ui.spot)box(o.x,o.y,'rgba(244,197,66,.5)','#fff');
+  for(const u of live(S).sort((a,b)=>a.y-b.y)){const v=vis[u.id]||u,x=v.x*T,y=v.y*T;
+    E(g,x+T/2,y+T*.84,T*.4,T*.13,SC[u.side]);if(ui.sel===u||ui.look===u||ui.target===u){g.strokeStyle=ui.target===u?'#fff':'#c39a3e';g.lineWidth=3;g.strokeRect(x+2,y+2,T-4,T-4)}
+    g.globalAlpha=u.acted&&S.side===u.side&&S.phase==='play'?.5:1;figure(g,x+T/2,y+T*.47,T/108,u);g.globalAlpha=1;
+    g.fillStyle='#1a1410';g.fillRect(x+T*.12,y+T*.9,T*.76,T*.09);g.fillStyle=u.hp/u.mhp>.5?'#7ed957':u.hp/u.mhp>.25?'#c39a3e':'#ff5a4a';g.fillRect(x+T*.12+1,y+T*.9+1,(T*.76-2)*u.hp/u.mhp,T*.09-2)}
+  if(cur){g.strokeStyle='#fff';g.lineWidth=3;g.setLineDash([6,4]);g.strokeRect(cur.x*T+3,cur.y*T+3,T-6,T-6);g.setLineDash([])}
+  if(ui.shot){const p=ui.shot;L(g,[[p.x-p.dx*.35,p.y-p.dy*.35],[p.x,p.y]],'#2b190d',3)}
+  for(const f of floats){g.font=`700 ${Math.round(T*.42)}px Cabin,sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#1a1410';g.strokeText(f.t,f.x*T+T/2,f.y*T+T*.3-f.k*T*.5);g.fillStyle=f.c;g.fillText(f.t,f.x*T+T/2,f.y*T+T*.3-f.k*T*.5)}}
+const tween=(ms,fn)=>new Promise(ok=>{if(calm||document.hidden||!ms){fn(1);draw();return setTimeout(ok,calm?60:0)}const t0=performance.now();const end=setTimeout(()=>{fn(1);done=true;ok()},ms+400);let done=false;const f=t=>{if(done)return;const k=Math.min(1,Math.max(0,(t-t0)/ms));fn(k);draw();if(k<1)requestAnimationFrame(f);else{done=true;clearTimeout(end);ok()}};requestAnimationFrame(f)});
+const wait=ms=>new Promise(r=>setTimeout(r,calm?ms/3:ms));
+async function walk(u,o){const p=[];for(let n=o;n;n=n.p)p.unshift(n);for(let i=1;i<p.length;i++)await tween(75,k=>{vis[u.id]={x:p[i-1].x+(p[i].x-p[i-1].x)*k,y:p[i-1].y+(p[i].y-p[i-1].y)*k}});delete vis[u.id];u.x=o.x;u.y=o.y;draw()}
+async function float(x,y,t,c){const f={x,y,t,c,k:0};floats.push(f);await tween(420,k=>f.k=k);floats.splice(floats.indexOf(f),1);draw()}
+async function battle(a,d,steps){const f=forecast(S,a,d,undefined,steps),before={[a.id]:a.hp,[d.id]:d.hp},ev=fight(S,a,d,steps),end={[a.id]:a.hp,[d.id]:d.hp};a.hp=before[a.id];d.hp=before[d.id];
+  const by=i=>i===a.id?a:d;let tx=[];
+  const close=!calm&&!document.hidden&&(scenes==='all'||scenes==='mine'&&a.side===S.player);if(close)await scene(a,d,ev,f);
+  for(const e of ev){const t=by(e.to);if(e.by&&!close){const s=by(e.by),dx=t.x-s.x,dy=t.y-s.y;if(Math.abs(dx)+Math.abs(dy)>1){await tween(220,k=>{ui.shot={x:(s.x+.5+dx*k)*T,y:(s.y+.5+dy*k)*T,dx:dx*T/3,dy:dy*T/3}});ui.shot=null}else{await tween(150,k=>{const z=Math.sin(k*Math.PI)*.4;vis[s.id]={x:s.x+dx*z,y:s.y+dy*z}});delete vis[s.id]}}
+    if(e.hit)t.hp=Math.max(e.hp,.01);if(!close)await float(t.x,t.y,e.hit?'−'+e.dm:'Miss',e.hit?'#ff8a7a':'#fff');
+    tx.push(e.kind==='stakes'?`The stakes wound ${t.name} for ${e.dm}.`:`${by(e.by).name} ${e.hit?`hits ${t.name} for ${e.dm}`:`misses ${t.name}`}.`);if(e.hit&&e.hp===0){t.hp=0;tx.push(`${t.name} falls.`)}}
+  a.hp=end[a.id];d.hp=end[d.id];say(tx.join(' '));draw()}
+/* ---------- close-up fight scene ---------- */
+const stage=$('stage'),q=stage.getContext('2d'),buf=document.createElement('canvas');let scenes='all',skip=false;
+stage.addEventListener('click',()=>{skip=true});
+function backdrop(w,h,tl,tr){const b=document.createElement('canvas');b.width=w;b.height=h;const c=b.getContext('2d'),hz=h*.5,G={m:['#6d4f38','#463122'],w:['#67663a','#3f4024'],s:['#857b48','#575131'],c:['#857b48','#575131'],'.':['#857b48','#575131']};
+  let g1=c.createLinearGradient(0,0,0,hz);g1.addColorStop(0,'#7d8a92');g1.addColorStop(1,'#d8cfae');c.fillStyle=g1;c.fillRect(0,0,w,hz+2);
+  for(let i=0;i<5;i++)E(c,w*(.1+i*.22),h*(.1+(i%2)*.09),w*.15,h*.035,'rgba(240,236,220,.35)');
+  for(const[n,y,rad,cols]of[[46,.03,.04,['#9b9a88','#a59a80','#8f9384']],[38,.005,.05,['#7d5335','#6d6830','#8b6233','#585f36','#744730']]]){c.fillStyle=cols[2];c.fillRect(0,hz-h*(y+.03),w,h*(y+.05));
+    for(let i=0;i<=n;i++){const x=w*(i+rn(i,n,5)*1.4-.7)/n,z=h*rad*(.7+rn(i,n,2)*1.1),yy=hz-h*y-z*.7,col=cols[Math.floor(rn(i,n,7)*cols.length)];for(let b=0;b<4;b++)E(c,x+(rn(i,b,8)-.5)*z*1.5,yy+(rn(b,i,9)-.5)*z*1.3,z*.6,z*.55,col);E(c,x-z*.25,yy-z*.35,z*.4,z*.3,'rgba(255,240,190,.13)')}}
+  [tl,tr].forEach((t,i)=>{const k=G[t]||G['.'],g2=c.createLinearGradient(0,hz,0,h);g2.addColorStop(0,k[0]);g2.addColorStop(1,k[1]);if(!i){c.fillStyle=g2;c.fillRect(0,hz,w,h-hz)}else if(tr!==tl)for(let n=0;n<14;n++){c.globalAlpha=n===13?1:.16;c.fillStyle=g2;const x=w*(.4+n*.015);c.beginPath();c.moveTo(x+w*.03,hz);c.lineTo(w,hz);c.lineTo(w,h);c.lineTo(x-w*.03,h);c.fill()}c.globalAlpha=1;
+    for(let j=0;j<(t==='m'?9:26);j++){const x=i*w/2+rn(j,i,3)*w/2,y=hz+h*.04+rn(i,j,4)*(h*.44);if(t==='m')L(c,[[i*w/2,y],[i*w/2+w*.25,y+h*.012],[(i+1)*w/2,y]],j%3?'rgba(40,26,16,.5)':'rgba(180,195,200,.35)',h*.012);else L(c,[[x,y],[x+w*.004,y-h*.03]],'rgba(200,190,120,.35)',2)}
+    if(t==='s')for(let j=0;j<5;j++){const x=w*(i?.94:.06)+(i?-1:1)*j*w*.035,d=i?-1:1;L(c,[[x,h*.8],[x+d*w*.05,h*.52]],'#3f2c1b',w*.016);P(c,[[x+d*w*.04,h*.55],[x+d*w*.068,h*.43],[x+d*w*.06,h*.55]],'#c9ab78')}});
+  return b}
+async function scene(a,d,ev,f){
+  const r=devicePixelRatio||1,w=W*T,h=Math.round(Math.min(w*.62,innerHeight*.85)),lf=a.side==='E'?a:d,rt=lf===a?d:a,far=dist(a,d)>1,fx=[],hero=h*.44;
+  stage.width=w*r;stage.height=h*r;stage.style.height=h+'px';stage.style.top=Math.max(0,Math.min(H*T-h,(innerHeight-h)/2-cv.getBoundingClientRect().top))+'px';stage.hidden=false;skip=false;
+  const ter=u=>S.map[u.y][u.x],bg=backdrop(w,h,ter(lf),ter(rt)),foot=h*.78,o={};
+  for(const[u,x,dir]of[[lf,far?.2:.3,1],[rt,far?.8:.7,-1]])o[u.id]={u,x,hx:x,y:0,dir,rot:0,pose:0,sq:1,fl:0,al:1,hp:u.hp,show:u.hp,F:u===a?f.a:f.b};
+  let open=0,shake=0,top=a.id,white=0;
+  const body=m=>{const big=hero*(m.u.cls==='horse'?1.05:1),sc=big/100,t=performance.now()/420+(m.dir>0?0:2);
+    q.save();q.globalAlpha=m.al;E(q,m.x*w,foot,hero*(m.u.cls==='horse'?.42:.26),h*.022,'rgba(15,10,4,.4)');
+    const bw=Math.ceil(hero*3.4*r),bh=Math.ceil(hero*2.3*r);if(buf.width!==bw||buf.height!==bh){buf.width=bw;buf.height=bh}const b=buf.getContext('2d');b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,bw,bh);b.setTransform(r,0,0,r,bw/2,bh*.92);
+    figure(b,0,-46*sc,sc,m.u,true,m.pose);if(m.fl>0){b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-atop';b.fillStyle=`rgba(255,250,235,${m.fl})`;b.fillRect(0,0,bw,bh);b.globalCompositeOperation='source-over'}
+    q.translate(m.x*w,foot+m.y*h);q.rotate(m.rot);q.scale(1,m.sq*(1+Math.sin(t)*.008));q.drawImage(buf,-bw/2/r,-bh*.92/r,bw/r,bh/r);q.restore()};
+  const paintAll=()=>{q.setTransform(r,0,0,r,0,0);q.clearRect(0,0,w,h);q.save();q.beginPath();q.rect(0,h/2*(1-open),w,h*open);q.clip();
+    const sx=shake?(Math.random()-.5)*shake*w:0,sy=shake?(Math.random()-.5)*shake*w*.6:0;q.save();q.translate(sx,sy);q.drawImage(bg,0,0);
+    for(const m of Object.values(o).sort((m,n)=>(m.u.id===top)-(n.u.id===top)))body(m);
+    for(const e of fx)e.draw(e.k);q.restore();
+    if(white){q.fillStyle=`rgba(255,250,235,${white})`;q.fillRect(0,0,w,h)}
+    const bh=h*.17;[lf,rt].forEach((u,i)=>{const m=o[u.id],x=i*w/2,pad=w*.025,F=m.F,fs=Math.max(12,w*.026);q.fillStyle=i?'#22396b':'#6d231c';q.fillRect(x,h-bh,w/2,bh);q.fillStyle='rgba(0,0,0,.25)';q.fillRect(x,h-bh,w/2,2);
+      q.textAlign='left';q.textBaseline='alphabetic';q.fillStyle='#fff';q.font=`700 ${fs*1.15}px Cabin,sans-serif`;q.fillText(u.name,x+pad,h-bh+fs*1.3,w*.28);
+      q.font=`600 ${fs*.9}px Cabin,sans-serif`;q.textAlign='right';q.fillText(F.n?`${F.dmg}${F.n>1?'×2':''} dmg  ${F.hit}%`:'No reply',x+w/2-pad,h-bh+fs*1.3);
+      const bx=x+pad,by=h-bh*.4,bl=w/2-pad*2-fs*2.1;q.fillStyle='#16140f';q.fillRect(bx,by,bl,bh*.2);q.fillStyle=m.show/u.mhp>.5?'#8fd05c':m.show/u.mhp>.25?'#e6b53d':'#ef5a45';q.fillRect(bx+1,by+1,Math.max(0,(bl-2)*m.show/u.mhp),bh*.2-2);q.fillStyle='#fff';q.font=`700 ${fs*1.15}px Cabin,sans-serif`;q.fillText(Math.round(m.show),x+w/2-pad,by+bh*.2)});
+    q.restore()};
+  const go=(ms,fn)=>new Promise(ok=>{if(skip){fn(1);paintAll();return ok()}let fin=false;const t0=performance.now(),done=()=>{if(!fin){fin=true;clearTimeout(tm);fn(1);paintAll();ok()}},tm=setTimeout(done,ms+500),step=t=>{if(fin)return;const k=Math.min(1,Math.max(0,(t-t0)/ms));if(k>=1||skip)return done();fn(k);paintAll();requestAnimationFrame(step)};requestAnimationFrame(step)});
+  const mix=(x,y,k)=>x+(y-x)*k,out=k=>1-(1-k)**3;
+  const word=(m,t,c)=>{const e={k:0,draw(k){const fs=w*(t.length>3?.06:.085),y=foot-hero*1.28-out(Math.min(1,k*2))*h*.06;q.globalAlpha=k>.8?(1-k)*5:1;q.font=`700 ${fs}px 'Grenze Gotisch',serif`;q.textAlign='center';q.lineWidth=fs*.16;q.lineJoin='round';q.strokeStyle='#1a140c';q.strokeText(t,m.hx*w,y);q.fillStyle=c;q.fillText(t,m.hx*w,y);q.globalAlpha=1}};fx.push(e);return e};
+  const spray=(x,y,dir,c,n=12)=>{const ps=Array.from({length:n},()=>[(.3+Math.random())*dir,-.3-Math.random(),.5+Math.random()]),e={k:0,draw(k){for(const[vx,vy,z]of ps)E(q,(x+vx*.14*k)*w,(y+vy*.22*k+.38*k*k)*h,w*.007*z*(1-k*.5),w*.007*z*(1-k*.5),c)}};fx.push(e);return e};
+  const slash=(x,dir)=>{const e={k:0,draw(k){q.save();q.translate(x*w,foot-hero*.5);q.scale(dir,1);q.globalAlpha=1-k;q.fillStyle='#fffbe8';q.beginPath();q.arc(-hero*.25,0,hero*.55,-1.1,-1.1+2.3*Math.min(1,k*2));q.arc(-hero*.36,0,hero*.56,-1.1+2.2*Math.min(1,k*2),-1.05,true);q.fill();q.restore()}};fx.push(e);return e};
+  await go(200,k=>open=out(k));await go(160,()=>{});
+  for(const e of ev){const t=o[e.to];
+    if(!e.by){const w1=word(t,'Stakes!','#ffd9a0'),z=t.hp;t.hp=e.hp;await go(420,k=>{t.rot=-t.dir*.22*Math.sin(k*Math.PI);t.fl=Math.max(0,.9-k*3);shake=k<.3?.02:0;t.show=mix(z,e.hp,Math.min(1,k*2));w1.k=k});fx.length=0}
+    else{const m=o[e.by],x0=m.hx,dir=m.dir,ride=m.u.cls==='horse',ps=posed(m.u),tl=ps?.35:1,y0=ps?.335:.5;top=e.by;
+      const land=async()=>{const z=t.hp;if(e.hit){t.hp=e.hp;const heavy=e.dm>=10,n=word(t,String(e.dm),heavy?'#ffd34d':'#fff'),p=spray(t.hx,.5,dir,ter(t.u)==='m'?'#4b3524':'#a9a083',heavy?18:10),sl=far?null:slash(t.hx,dir);
+          if(heavy)white=.35;await go(380,k=>{t.fl=Math.max(0,1-k*3.5);t.x=t.hx+dir*.05*Math.sin(Math.min(1,k*1.3)*Math.PI);t.rot=dir*.16*Math.sin(Math.min(1,k*1.2)*Math.PI);shake=k<.35?(heavy?.03:.014):0;white=Math.max(0,white-.05);t.show=mix(z,e.hp,Math.min(1,k*1.8));n.k=k;p.k=k;if(sl)sl.k=Math.min(1,k*1.6)})}
+        else{const n=word(t,'Miss','#dfe6ee');await go(360,k=>{t.x=t.hx+dir*.07*Math.sin(k*Math.PI);t.rot=-dir*.1*Math.sin(k*Math.PI);n.k=k})}
+        shake=white=t.fl=0;t.x=t.hx;t.rot=0;fx.length=0};
+      if(far){if(ps){await go(140,()=>{});m.pose=1}await go(ps?380:260,k=>{m.rot=-dir*.07*tl*out(k);m.sq=1-.03*tl*k});if(ps)m.pose=2;
+        const ar={k:0,draw(k){const ax=mix(x0+dir*(ps?.13:.07),t.hx,k),ay=mix(y0,.5,k)-Math.sin(k*Math.PI)*(ps?.05:.1),an=Math.atan2(-Math.cos(k*Math.PI)*.3*h,w*.6*dir);q.save();q.translate(ax*w,ay*h);q.rotate(an);L(q,[[-w*.05,0],[0,0]],'#3a2817',w*.006);P(q,[[w*.016,0],[0,-w*.007],[0,w*.007]],'#dfe6ee');P(q,[[-w*.05,0],[-w*.062,-w*.008],[-w*.042,0],[-w*.062,w*.008]],'#efe8d2');q.restore()}};fx.push(ar);
+        await go(230,k=>{ar.k=k;m.rot=tl*(-dir*.07*(1-k)+dir*.04*Math.sin(k*Math.PI));m.sq=1});fx.length=0;await land();m.rot=0;m.pose=0}
+      else{const x1=t.hx-dir*(ride?.2:.17),swing=ps&&!['bow','xbow'].includes(m.u.cls);if(swing)m.pose=1;
+        await go(swing?300:ride?240:170,k=>{m.x=x0-dir*(ride?(swing?.04:.12):.03)*out(k);m.rot=-dir*.12*tl*out(k)});if(swing&&ride)m.pose=2;const xb=m.x;
+        const mud=spray(x0,.77,-dir,ter(m.u)==='m'?'#4b3524':'#8a8058',ride?16:8);
+        await go(ride?260:140,k=>{m.x=mix(xb,x1,k*k);m.y=ride?-Math.abs(Math.sin(k*9))*.03:-Math.sin(k*Math.PI)*.045;m.rot=swing?0:mix(-dir*.12,dir*.2,k);mud.k=k;if(swing&&k>.72)m.pose=2});m.y=0;fx.length=0;
+        await land();
+        if(swing&&ride){await go(330,k=>{m.x=mix(x1,x1+dir*1.15,k*k*.6+k*.4);m.y=-Math.abs(Math.sin(k*9))*.03});await go(360,k=>{m.x=mix(x0-dir*.5,x0,out(k));m.y=-Math.abs(Math.sin(k*8))*.02*(1-k)});m.y=0;m.pose=0}
+        else{m.pose=0;await go(190,k=>{m.x=mix(x1,x0,out(k));m.rot=swing?0:dir*.2*(1-k)})}m.x=x0;m.rot=0}}
+    if(!e.hp)await go(520,k=>{t.rot=-t.dir*1.35*k*k;t.y=.02*k;t.al=k<.55?1:Math.max(0,(1-k)/.45)})}
+  await go(260,()=>{});await go(170,k=>open=1-k);stage.hidden=true}
+async function doHeal(h,t){const n=Math.min(10,t.mhp-t.hp);t.hp+=n;say(`${h.name} tends ${t.name}: +${n} health.`);await float(t.x,t.y,'+'+n,'#a8f08a')}
+const say=t=>$('log').textContent=t;
+/* ---------- panel ---------- */
+const mini=(u)=>`<canvas width="168" height="168" data-f="${u.id}"></canvas>`;
+function faces(root){root.querySelectorAll('canvas[data-f]').forEach(c=>{const m=META[c.dataset.f],x=c.getContext('2d');x.clearRect(0,0,168,168);const k=artOf({id:c.dataset.f,...m});if(k&&POSE[k]){x.imageSmoothingQuality='high';x.drawImage(FACE[k],0,0,168,168);if(k!==c.dataset.f&&m.arms)shield(x,30,134,1.6,m.arms);return}if(k){const[w,h,f]=ART[k],z=300/h;x.imageSmoothingQuality='high';x.drawImage(PIC[k],84-f*z,8,w*z,h*z);if(k!==c.dataset.f&&m.arms)shield(x,30,134,1.6,m.arms);return}figure(x,84,86,m.cls==='horse'?1.35:1.55,{id:c.dataset.f,...m})})}
+function card(u){const t=S.map[u.y][u.x];return`<div class="who">${mini(u)}<div><h2>${esc(u.name)}</h2><p class="soft">${u.n}, ${SN[u.side]}</p></div></div>
+ <div class="st"><div>Health<b>${Math.ceil(u.hp)}/${u.mhp}</b></div><div>Power<b>${u.pow}</b></div><div>Armour<b>${u.def}</b></div><div>Move<b>${u.mov}</b></div></div>
+ <p><b>${esc(u.tt)}</b></p><p class="soft">${TER[t][0]}: ${TER[t][1]}</p>`}
+function panel(){const p=$('panel');let h='';const B=(id,t,c='')=>`<button id="${id}" class="${c}">${t}</button>`;
+  if(S.won){const w=S.won.s===S.player,f=S.units.filter(u=>u.hp<=0);h=`<h2>${w?'The day is yours':'The day is lost'}</h2><p>${S.won.why}</p><p class="soft">${S.won.s==='E'?'In 1415 it also ended this way: the English won against a much larger army.':'In 1415 it went the other way. The French advance stuck in the mud and the English won.'}</p>
+   <p>Fallen: ${lost(S,'E')} English, ${lost(S,'F')} French, in ${S.turn} turns.</p>${f.filter(u=>META[u.id].fate).length?`<ul>${f.filter(u=>META[u.id].fate).map(u=>`<li><b>${esc(u.name)}</b> fell here. In history: ${esc(META[u.id].fate)}</li>`).join('')}</ul>`:''}<div class="row">${B('again','Fight again','go')}${B('swap','Lead the '+SN[S.player==='E'?'F':'E'])}</div>`}
+  else if(S.phase==='deploy')h=`<h2>${S.player==='E'?'Hold the narrow ground':'Break the English line'}</h2><p>${S.player==='E'?'You are hungry, tired and outnumbered, with woods on both sides and a wet ploughed field in front. Make them come to you.':'You have the numbers and the horses. Between you and the king lie mud, stakes and longbows. Keep your men from bunching up.'}</p>
+   <p class="soft">${S.player==='E'?'Win by felling 9 French captains, or by holding through turn 10. You lose if Henry falls or 7 of your people do.':'Win by felling Henry, or any 7 English, before turn 10 ends. You lose if 9 of yours fall. Brabant arrives on turn 4.'}</p>
+   <div class="row">${['E','F'].map(s=>`<button data-side="${s}" aria-pressed="${S.player===s}">Lead the ${SN[s]}</button>`).join('')}</div>
+   <p>${ui.sel?`<b>${esc(ui.sel.name)}</b>: tap a pale tile, or another of your people to swap.`:'Tap two of your people to swap them, or move one to any pale tile.'}</p><div class="row">${B('begin','Begin the battle','go')}</div>`;
+  else if(ui.target){const a=ui.sel,d=ui.target,f=forecast(S,a,d,undefined,ui.steps),z=(u,v,o)=>`<div style="--c:${SC[u.side]}"><p>${esc(u.name)}</p><b>${v.n?`${v.dmg}${v.n>1?' × 2':''}`:'No reply'}</b><p class="soft">${v.n?`${v.hit}% to hit`:'Out of reach'}</p><p class="soft">Health ${Math.ceil(u.hp)}</p>${v.n?`<p class="soft">${v.notes.join('. ')}</p>`:''}</div>`;
+    h=`<h2>Attack ${esc(d.name)}?</h2><div class="odds">${z(a,f.a)}${z(d,f.b)}</div><div class="row">${B('hit','Attack','go')}${B('undo','Go back')}</div>`}
+  else if(ui.sel){const u=ui.sel;h=card(u)+(ui.placing?'<p>Tap a gold tile to plant the stakes.</p>':ui.hit&&ui.hit.size?`<p>${u.cls==='heal'?'Tap an enemy to attack, or a hurt ally in gold to heal.':'Tap a red enemy to see the odds. If they’re already in reach, you attack from where you stand.'}</p>`:ui.spot?'<p>Tap a hurt ally in gold to heal.</p>':'')+`<div class="row">${ui.moved||1?B('wait','Wait here'):''}${u.stakes?B('stake','Plant stakes'):''}${B('undo',ui.moved?'Undo move':'Cancel')}</div>`}
+  else if(ui.look)h=card(ui.look)+`<p class="soft">${esc(META[ui.look.id].bio)}</p>`;
+  else if(S.side!==S.player)h=`<h2>${SN[S.side]} turn</h2><p class="soft">Watch the field.</p>`;
+  else{const n=live(S,S.player).filter(u=>!u.acted).length;h=`<h2>Your turn</h2><p>${n?`${n} of your people can still act. Tap one to see where they can go.`:'Everyone has acted.'}</p><p class="soft">Tap an enemy to see who they are and how far they reach.</p>`}
+  p.innerHTML=h;faces(p);
+  const play=S.phase==='play'&&!S.won,mine=play&&S.side===S.player&&!busy;
+  $('tools').innerHTML=play?`<button id="end" class="${mine&&!live(S,S.player).some(u=>!u.acted)?'go':''}" ${mine?'':'disabled'}>End turn</button><button id="dz" aria-pressed="${danger}">Show danger</button><button id="tr" aria-pressed="${terr}">Show ground</button><button id="sc">Fight scenes: ${{all:'all',mine:'my turn',off:'off'}[scenes]}</button><button id="bg" aria-pressed="${big}">Bigger map</button><button id="again" ${busy?'disabled':''}>Restart</button>`:'';
+  $('score').innerHTML=S.phase==='deploy'?'':`<span>Turn ${S.turn} of ${LAST}</span><span>English fallen ${lost(S,'E')} of 7</span><span>French fallen ${lost(S,'F')} of 9</span>`}
+/* ---------- play ---------- */
+const zone=(x,y)=>S.map[y][x]!=='w'&&(S.player==='E'?y>=8:y<=3);
+const foes=u=>live(S).filter(e=>e.side!==u.side);
+function zoneOf(u){const s=new Set();for(const o of reach(S,u).values())if(o.stop)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(inR(u,Math.abs(o.x-x)+Math.abs(o.y-y)))s.add(K(x,y));return s}
+function refresh(){if(danger){ui.dz=new Set();for(const e of live(S,S.player==='E'?'F':'E'))for(const k of zoneOf(e))ui.dz.add(k)}panel();draw()}
+function clear(){ui={};refresh()}
+function pick(u){ui={sel:u,from:{x:u.x,y:u.y},R:reach(S,u),steps:0};ui.tiles=[...ui.R.values()].filter(o=>o.stop);marks();refresh()}
+function marks(){const u=ui.sel,ts=ui.moved?[{x:u.x,y:u.y}]:ui.tiles;ui.hit=new Set(foes(u).filter(e=>ts.some(o=>inR(u,dist(e,o)))).map(e=>K(e.x,e.y)));
+  ui.spot=u.cls==='heal'?live(S,u.side).filter(a=>a!==u&&a.hp<a.mhp&&ts.some(o=>dist(a,o)===1)):null;if(ui.spot&&!ui.spot.length)ui.spot=null}
+async function go(o){const u=ui.sel;u.x=ui.from.x;u.y=ui.from.y;busy=true;const t=ui.tiles;ui.tiles=null;ui.hit=null;ui.spot=null;await walk(u,o);busy=false;ui.moved=true;ui.steps=o.n;ui.all=t;marks();refresh()}
+function undo(){const u=ui.sel;if(!u)return clear();u.x=ui.from.x;u.y=ui.from.y;if(ui.moved||ui.target)pick(u);else clear()}
+function finish(){const u=ui.sel;u.acted=true;u.stood=ui.steps===0;ui={};save();if(S.won)return over();refresh()}
+function over(){ui={};busy=false;save();panel();draw();say('')}
+async function attack(){const{sel:a,target:d,steps}=ui;if(!d||busy)return;busy=true;ui.target=null;ui.hit=ui.tiles=null;await battle(a,d,steps);busy=false;ui.sel=a;finish()}
+async function tap(x,y){if(busy||S.won||!inb(x,y))return;const u=at(S,x,y);
+  if(S.phase==='deploy'){if(ui.sel){const a=ui.sel,ok=zone(x,y)&&!(a.cls==='horse'&&S.map[y][x]==='s');if(u&&u!==a&&u.side===a.side){if(!(u.cls==='horse'&&S.map[a.y][a.x]==='s')){[a.x,a.y,u.x,u.y]=[u.x,u.y,a.x,a.y]}}else if(!u&&ok){a.x=x;a.y=y}ui={}}else ui=u&&u.side===S.player?{sel:u}:{};panel();draw();return}
+  if(S.side!==S.player)return;
+  const s=ui.sel;
+  if(s){
+    if(ui.placing){if(ui.spot.some(o=>o.x===x&&o.y===y)){S.map[y][x]='s';s.stakes=0;paint();say(`${s.name} plants a row of stakes.`);return finish()}ui.placing=false;marks();return refresh()}
+    if(u&&u.side!==s.side&&ui.target===u)return attack();
+    if(u&&u.side!==s.side&&ui.hit&&ui.hit.has(K(x,y))){
+      if(!ui.moved&&!inR(s,dist(u,s))){const o=ui.tiles.filter(o=>inR(s,dist(u,o))).sort((a,b)=>value(S,s,u,b)-b.n*.05-value(S,s,u,a)+a.n*.05)[0];await go(o)}
+      ui.target=u;return refresh()}
+    if(u&&ui.spot&&ui.spot.includes(u)){if(!ui.moved){const o=ui.tiles.filter(o=>dist(u,o)===1).sort((a,b)=>a.n-b.n)[0];await go(o)}busy=true;await doHeal(s,u);busy=false;return finish()}
+    if(u&&u.side===s.side&&u!==s){s.x=ui.from.x;s.y=ui.from.y;return u.acted?clear():pick(u)}
+    const o=ui.R.get(K(x,y));if(o&&o.stop&&u!==s){ui.target=null;ui.tiles=ui.tiles||ui.all;return go(o)}
+    return undo()}
+  if(u&&u.side===S.player&&!u.acted)return pick(u);
+  ui=u?{look:u,tiles:u.side!==S.player?[...reach(S,u).values()].filter(o=>o.stop&&o.n):null,hit:u.side!==S.player?zoneOf(u):null}:{};
+  if(ui.hit&&ui.tiles)for(const o of ui.tiles)ui.hit.delete(K(o.x,o.y));
+  refresh();if(!u){const t=TER[S.map[y][x]];say(`${t[0]}. ${t[1]}`)}}
+async function enemy(){const G=S;busy=true;ui={};refresh();await wait(350);
+  for(const u of order(S,S.side)){if(S!==G)return;if(u.hp<=0||S.won)continue;const t=think(S,u);if(t.o.n){ui.look=null;await walk(u,t.o)}place(u,t.o);
+    if(t.heal)await doHeal(u,t.heal);else if(t.t){ui.target=null;await battle(u,t.t,t.o.n);panel()}draw();if(t.t||t.heal)await wait(140)}
+  busy=false;if(S.won)return over();next()}
+function next(){const l=endSide(S);ui={};save();if(S.won)return over();refresh();if(l)say('Anthony of Brabant gallops in late, wearing a trumpeter’s banner for a surcoat.');if(S.side!==S.player)enemy();else if(!l)say(`Turn ${S.turn}. ${S.turn===LAST?'Last light.':''}`)}
+function fresh(p){S=newGame(p);ui={};vis={};floats=[];busy=false;say('');paint();save();panel();draw()}
+const pack=()=>{const c=JSON.parse(JSON.stringify(S));if(ui.sel&&ui.from&&c.phase==='play'){const u=c.units.find(u=>u.id===ui.sel.id);if(u&&!u.acted){u.x=ui.from.x;u.y=ui.from.y}}return c};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch{}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.side)return fresh(b.dataset.side);
+  const A={begin(){S.phase='play';ui={};save();refresh();say('');if(S.side!==S.player)enemy();else say('Turn 1. The French are waiting. Let them come, or provoke them with arrows.')},hit:attack,undo,wait(){finish()},end(){if(ui.sel)undo();if(!busy){ui={};next()}},dz(){danger=!danger;refresh()},sc(){scenes={all:'mine',mine:'off',off:'all'}[scenes];try{localStorage.setItem('we-few-scenes',scenes)}catch{}panel()},bg(){big=!big;try{localStorage.setItem('we-few-big',big?'1':'')}catch{}size();panel()},tr(){terr=!terr;paint();panel();draw()},again(){if(S.won||b.dataset.sure)return fresh(S.player);b.dataset.sure=1;b.textContent='Lose this battle and restart?'},swap(){fresh(S.player==='E'?'F':'E')},
+    stake(){const u=ui.sel;ui.target=null;ui.placing=true;ui.tiles=ui.hit=null;ui.spot=D4.map(([a,b])=>({x:u.x+a,y:u.y+b})).filter(o=>inb(o.x,o.y)&&!at(S,o.x,o.y)&&'.m'.includes(S.map[o.y][o.x]));if(!ui.spot.length){ui.placing=false;marks();say('No room beside this archer for stakes.')}refresh()}};
+  if(!busy||b.id==='dz'||b.id==='tr'||b.id==='sc'||b.id==='bg'&&stage.hidden)A[b.id]?.()});
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();cur=null;tap(Math.floor((e.clientX-r.left)/T),Math.floor((e.clientY-r.top)/T))});
+cv.addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();cur=cur||{x:5,y:9};const x=cur.x+d[0],y=cur.y+d[1];if(inb(x,y))cur={x,y};draw()}else if((e.key==='Enter'||e.key===' ')&&cur){e.preventDefault();tap(cur.x,cur.y)}else if(e.key==='Escape'&&!busy&&S.phase==='play')undo()});
+addEventListener('resize',size);
+$('rules').innerHTML=[['Mud wins battles','Each muddy tile costs armoured men and horses two steps. While they stand in it they hit less, dodge less, and quicker fighters strike them twice.'],['Stakes stop horses','A horse cannot enter stakes, and attacking someone who stands in them costs the rider 6 health. Each archer carries one more bundle to plant.'],['Horses need a run-up','A rider who moves 3 or more tiles and ends on firm ground charges for +5 damage. Arrows do +5 to horses, so archers in the open are in a race.'],['Arrows wear armour down','Longbows reach 3 tiles but barely dent plate. Beside a bogged knight, archers drop the bow and swing a mallet for +4.'],['Hold a line, don’t pack a crowd','One or two allies beside you: +10 hit. Three or more and there’s no room to swing: −20 hit. This is what undid the French.'],['Catch them between you','Attack with an ally on the exact opposite side of the target for +3 damage.']].map(r=>`<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
+$('cast').innerHTML=[...DATA,LATE].map(d=>`<div><canvas width="168" height="168" data-f="${d[0]}"></canvas><div><h3>${d[1]}</h3><p>${d[10]}</p><p class="f">${d[12]?'Invented.':d[11]}</p></div></div>`).join('');faces($('cast'));
+try{scenes=localStorage.getItem('we-few-scenes')||'all'}catch{}
+function start(d){let s=d&&d.units?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s&&s.units&&s.map){S=s;MAP0.forEach((l,y)=>[...l].forEach((t,x)=>{if(t==='m'&&S.map[y][x]==='.')S.map[y][x]='m'}))}size();panel();if(S.phase==='play'&&!S.won&&S.side!==S.player)enemyResume()}
+function enemyResume(){for(const u of live(S,S.side))u.acted=false;enemy()}
+start();
+window.__wf={scene,get S(){return S},tap,get ui(){return ui},get busy(){return busy}};
+}
+</script>
+</body>
+</html>
