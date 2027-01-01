@@ -45,7 +45,22 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #sb{padding:16px 18px 22px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px}
 #sb>*{flex:none}
 .sl{display:none}
-#stage{position:absolute;left:0;top:18%;width:100%;border-block:3px solid var(--gold);cursor:pointer;box-shadow:0 0 0 100vmax rgba(0,0,0,0),0 8px 40px rgba(0,0,0,.7)}
+#tale{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#14150f;color:var(--ink);overflow:hidden;cursor:pointer}
+#tale::backdrop{background:#14150f}
+#tc{position:absolute;inset:0;width:100%;height:100%}
+#tt{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;max-width:calc(100% - 24px);background:rgba(20,21,15,.82);padding:5px 14px;border-radius:5px;font-size:21px}
+#tt:empty{display:none}
+#tk{position:absolute;inset:auto 0 0;background:#1f211b;border-top:3px solid var(--gold);padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+#tk>*{max-width:820px;margin-inline:auto}
+#tx{min-height:122px;font-size:19px;line-height:1.45}#tx h3,#talk h3{font-size:24px;margin-bottom:2px}
+.note{font-size:14.5px;line-height:1.4;color:var(--gold);margin-top:8px}
+#tn{display:flex;gap:10px;margin-top:10px}#tn span{flex:1}#tn .go{min-width:120px}
+#talk{position:absolute;left:10px;right:10px;bottom:calc(10px + var(--pb,0px));max-width:620px;margin:auto;display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;background:#1f211b;border:2px solid var(--gold);border-radius:8px;cursor:pointer}
+#talk.up{bottom:auto;top:10px}#talk[hidden]{display:none}
+#talk canvas{width:84px;height:84px;background:#7c7348;border-radius:6px;align-self:start}
+#talk .note{font-size:13px;margin-top:5px}.tb{display:flex;flex-direction:column;gap:6px}
+@media(max-width:640px){#tx{font-size:17px;min-height:150px}#talk{grid-template-columns:60px minmax(0,1fr);gap:8px 10px;line-height:1.35}#talk canvas{width:60px;height:60px}.tb{grid-column:1/-1;flex-direction:row-reverse}.tb button{flex:1;min-height:40px;padding:4px}}
+@media(max-height:480px){#tx{min-height:76px;font-size:16px}#tk{padding-top:8px}#tn{margin-top:4px}}#stage{position:absolute;left:0;top:18%;width:100%;border-block:3px solid var(--gold);cursor:pointer;box-shadow:0 0 0 100vmax rgba(0,0,0,0),0 8px 40px rgba(0,0,0,.7)}
 #stage[hidden]{display:none}
 #side{display:flex;flex-direction:column;gap:12px}
 #panel{background:var(--deep);border-radius:8px;padding:16px;min-height:300px;display:flex;flex-direction:column;gap:12px}
@@ -61,7 +76,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .odds div{background:var(--az);border-radius:6px;padding:10px;border-top:5px solid var(--c)}
 .odds b{font-size:24px;display:block;line-height:1.15}
 ul{margin:0;padding-left:1.1em}
-#log{font-size:15px;color:var(--soft);min-height:3em}
+#log{position:absolute;font-size:15px;padding:7px 12px;border-radius:6px;background:rgba(24,25,20,.88);pointer-events:none;transition:opacity .4s}
+#log:empty,#log.gone{opacity:0}
 .band{background:#4a3a2b;color:#f3efe2;padding:clamp(28px,4vw,56px) 0}
 .band h2{font-size:38px;margin-bottom:16px}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px}
@@ -81,7 +97,6 @@ ul{margin:0;padding-left:1.1em}
 .cast p{font-size:15px}
 .cast .f{color:#ffe0a3}
 footer{padding:22px 0 30px;color:var(--soft);font-size:15px}
-@media(min-width:1001px){#side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
 @media(max-width:1000px){
  main{grid-template-columns:minmax(0,1fr);gap:0;position:relative}
  header{padding:6px 0;gap:4px 12px;align-items:center}
@@ -95,10 +110,28 @@ footer{padding:22px 0 30px;color:var(--soft);font-size:15px}
  .st div{padding:3px 8px;font-size:13px}.st b{font-size:17px}
  .odds div{padding:6px 10px;font-size:15px;line-height:1.35}.odds b{font-size:21px}
  #tools{display:none}
- #log{position:absolute;top:8px;left:0;right:0;min-height:0;padding:7px 12px;border-radius:6px;background:rgba(24,25,20,.88);color:var(--ink);pointer-events:none;transition:opacity .4s}
- #log:empty,#log.gone{opacity:0}
+ #log{top:8px;left:0;right:0}
 }
-@media(min-width:1001px){#menu{display:none!important}}
+@media(min-width:1001px){
+ #menu{display:none!important}
+ #game{position:relative;max-width:none;margin:0;padding:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px;height:100vh;background:var(--deep)}
+ #game main{display:contents}
+ #field{grid-area:1/1/3/2;justify-self:stretch;border-radius:0}
+ header{grid-area:1/2;padding:12px 16px 10px;gap:8px 12px;background:var(--az)}
+ header h1{font-size:32px}header p{font-size:14px}
+ #score{margin:0;width:100%;flex-wrap:wrap;gap:0 14px;font-size:14px}
+ #icons{width:100%}#icons button{flex:1;font-size:14px;min-height:40px;padding:4px 8px;line-height:1.15}
+ #side{grid-area:2/2;padding:0 16px 14px;gap:12px;overflow:auto;background:var(--az)}
+ #side>*{flex:none}
+ #log{left:14px;bottom:14px;max-width:440px}
+ #side #bar{position:static;height:auto;min-height:46px;flex-wrap:wrap;padding:0;background:none}
+ #side #bar button{flex:1 1 40%;max-width:none}
+ #panel{min-height:230px;padding:14px;gap:10px}#panel h2{font-size:24px}
+ .who{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}.who canvas{width:60px;height:60px}
+ #panel .st{grid-template-columns:1fr 1fr}.st div{padding:3px 8px;font-size:13px}.st b{font-size:17px}
+ #panel .odds div{padding:8px;font-size:14px}
+ #panel,#tools button{font-size:15px}#tools button{min-height:38px;padding:4px 10px;font-size:14px}
+}
 @media(max-width:640px){.lg{display:none}.sl{display:inline}.vs th,.vs td{padding:8px 5px;font-size:13.5px}#sb{padding:14px 14px 20px}}
 </style>
 </head>
@@ -106,7 +139,7 @@ footer{padding:22px 0 30px;color:var(--soft);font-size:15px}
 <div class="w" id="game">
 <header><h1>We Few</h1><p>Agincourt, 25 October 1415</p><div id="score"></div><div id="icons"><button id="zoom" data-a="zoom"></button><button data-a="rules"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg><span>How the field works</span></button><button id="menu" data-a="menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button></div></header>
 <main>
-  <div id="field"><canvas id="board" tabindex="0" role="application" aria-label="Battlefield grid. Arrow keys move the cursor, Enter selects, Escape cancels."></canvas><canvas id="stage" hidden aria-hidden="true"></canvas><div id="bar"></div></div>
+  <div id="field"><canvas id="board" tabindex="0" role="application" aria-label="Battlefield grid. Arrow keys move the cursor, Enter selects, Escape cancels."></canvas><canvas id="stage" hidden aria-hidden="true"></canvas><div id="talk" role="status" hidden></div><div id="bar"></div></div>
   <div id="side">
     <div id="panel"></div>
     <div class="row" id="tools"></div>
@@ -116,6 +149,7 @@ footer{padding:22px 0 30px;color:var(--soft);font-size:15px}
 </div>
 <section class="band"><div class="w"><h2>What decides this field</h2><div class="rules" id="rules"></div><div class="vs"></div></div></section>
 <dialog id="sheet" aria-labelledby="st"><div class="top"><h2 id="st"></h2><button class="ic" data-a="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="sb"></div></dialog>
+<dialog id="tale" aria-label="Story"><canvas id="tc" aria-hidden="true"></canvas><h2 id="tt"></h2><div id="tk"><div id="tx" aria-live="polite"></div><div id="tn"></div></div></dialog>
 <div id="probe"></div>
 <div class="w"><footer>Historical fiction. The named lords were at the battle, though a dozen figures stand in for thousands and their places are simplified. Characters marked “Invented” stand for ordinary soldiers whose names we mostly don’t have. Chroniclers disagree about numbers and several details.</footer></div>
 
@@ -300,7 +334,8 @@ henry:{k:122,f:[[0,323,464,143,461],[327,276,527,142,525],[607,443,449,165,448]]
 will:{k:122,f:[[0,284,468,109,467],[288,325,567,114,566],[617,302,567,117,566]],s:[135,215,53,209]},
 sav:{k:128,f:[[0,368,616,194,613],[372,389,609,208,611],[765,491,400,231,406]],s:[172,280,90,273]},
 blue:{k:128,f:[[0,368,616,194,613],[372,389,609,208,611],[765,491,400,231,406]],s:[172,280,90,273]}},STRIP={},FACE={};
-const load=(k,src,box)=>{const i=new Image();i.onload=()=>{box[k]=i;if(ground)draw();if(box!==SMALL)document.querySelectorAll('#panel,#sb').forEach(faces)};i.src='art/'+src};
+POSE.bou=POSE.orl=POSE.alb;POSE.york=POSE.gam;POSE.erp=POSE.will;let redo=()=>{};
+const load=(k,src,box)=>{const i=new Image();i.onload=()=>{box[k]=i;if(ground)draw();if(box!==SMALL)document.querySelectorAll('#panel,#sb').forEach(faces);redo()};i.src='art/'+src};
 for(const k in POSE){load(k,k+'-a.webp',STRIP);load(k,k+'-b.png',SMALL);load(k,k+'-p.png',FACE)}
 const ready=k=>POSE[k]?STRIP[k]&&SMALL[k]&&FACE[k]:PIC[k],posed=u=>!!POSE[artOf(u)];
 const artOf=u=>{const k=ART[u.id]||POSE[u.id]?u.id:STAND[u.side+'_'+u.cls];return k&&ready(k)?k:null};
@@ -334,10 +369,10 @@ function paint(){ground=document.createElement('canvas');ground.width=W*128;grou
     if(m==='s')for(let i=0;i<4;i++){const a=X+5+i*11;L(c,[[a+4,Y+44],[a+17,Y+39]],'rgba(15,12,6,.4)',4);L(c,[[a,Y+43],[a+6,Y+15]],'#3f2c1b',5.5);L(c,[[a-1,Y+42],[a+5,Y+15]],'#6d5138',2);P(c,[[a+3,Y+17],[a+9,Y+4],[a+9,Y+18]],'#b99b6c')}}
   c.lineWidth=1;c.strokeStyle='rgba(20,18,10,.28)';c.beginPath();for(let i=0;i<=W;i++){c.moveTo(i*t,0);c.lineTo(i*t,H*t)}for(let i=0;i<=H;i++){c.moveTo(0,i*t);c.lineTo(W*t,i*t)}c.stroke()}
 /* camera: the canvas is a window onto the field. T is the size of a tile, FIT shows everything. */
-const PB=60,cam={x:0,y:0};let VW=0,VH=0,FIT=48,CLOSE=60,slim=null;
+let PB=60;const cam={x:0,y:0};let VW=0,VH=0,FIT=48,CLOSE=60,slim=null;
 const whole=()=>T<FIT*1.08,tiny=()=>whole()&&T<40;
 function clampCam(){const w=W*T,top=T*.3,h=H*T,v=VH-PB;cam.x=w<=VW?(w-VW)/2:Math.max(0,Math.min(w-VW,cam.x));cam.y=h+top<=v+1?(h-top-v)/2:Math.max(-top,Math.min(h-v,cam.y))}
-function zoomAt(t,px,py){const wx=(cam.x+px)/T,wy=(cam.y+py)/T;T=Math.max(FIT,Math.min(Math.max(96,FIT*2),t));cam.x=wx*T-px;cam.y=wy*T-py;clampCam()}
+function zoomAt(t,px,py){const wx=(cam.x+px)/T,wy=(cam.y+py)/T;T=Math.max(FIT,Math.min(Math.max(96,FIT*2,CLOSE),t));cam.x=wx*T-px;cam.y=wy*T-py;clampCam()}
 function centre(x,y){cam.x=(x+.5)*T-VW/2;cam.y=(y+.5)*T-(VH-PB)/2;clampCam()}
 async function zoomTo(t,x,y){const t0=T,x0=(cam.x+VW/2)/T-.5,y0=(cam.y+(VH-PB)/2)/T-.5;await tween(220,k=>{T=t0+(t-t0)*k;centre(x0+(x-x0)*k,y0+(y-y0)*k)});zoomLabel();bar()}
 /* slide the window just enough to show these tiles; the last one matters most */
@@ -345,11 +380,10 @@ async function show(...pts){const a={...cam},m=T*.7,v=VH-PB;for(const o of pts){
   if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<2)return;await tween(240,k=>{const e=k*(2-k);cam.x=a.x+(b.x-a.x)*e;cam.y=a.y+(b.y-a.y)*e})}
 const leader=()=>S.units.find(u=>u.id===(S.player==='E'?'henry':'alb'));
 function zoomLabel(){const z=whole();$('zoom').innerHTML=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${z?'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}</svg><span>${z?'Closer look':'Whole field'}</span>`}
-function size(){const vw=document.documentElement.clientWidth,vh=$('probe').offsetHeight||innerHeight,narrow=vw<=1000,first=slim!==narrow,was=whole(),mx=(cam.x+VW/2)/T-.5,my=(cam.y+(VH-PB)/2)/T-.5;slim=narrow;
+function size(){const vw=document.documentElement.clientWidth,vh=$('probe').offsetHeight||innerHeight,narrow=vw<=1000,first=slim!==narrow,was=whole(),mx=(cam.x+VW/2)/T-.5,my=(cam.y+(VH-PB)/2)/T-.5;slim=narrow;PB=narrow?60:0;$('field').style.setProperty('--pb',PB+'px');if(first)narrow?$('field').append($('bar')):$('side').prepend($('bar'));
   if(narrow){VW=vw;VH=Math.round(Math.min(Math.max(290,vh-84-(vh<520?0:190)),(H+.3)*84+PB));FIT=Math.min(VW/W,(VH-PB)/(H+.3));CLOSE=Math.max(50,Math.min(72,VW/6.5))}
-  else{FIT=Math.floor(Math.min((vw-32-328)/W,Math.max(48,(vh-90-PB)/(H+.3))));VW=W*FIT;VH=Math.ceil((H+.3)*FIT)+PB;CLOSE=FIT*1.7}
-  $('game').style.maxWidth=narrow?'':VW+50+Math.min(480,Math.max(310,vw-50-VW))+'px';
-  if(first){T=FIT<44?CLOSE:FIT;const l=leader();centre(l.x,l.y)}else{T=was?FIT:Math.max(FIT,Math.min(T,Math.max(96,FIT*2)));centre(mx,my)}
+  else{VW=vw-300;VH=vh;FIT=Math.min(VW/W,Math.max(40,VH/(H+.3)));CLOSE=Math.max(FIT*1.3,VW/W)}
+  if(first){T=FIT<44?CLOSE:FIT;const l=leader();centre(l.x,l.y)}else{T=was?FIT:Math.max(FIT,Math.min(T,Math.max(96,FIT*2,CLOSE)));centre(mx,my)}
   const r=devicePixelRatio||1;cv.width=VW*r;cv.height=VH*r;cv.style.width=VW+'px';cv.style.height=VH+'px';if(!ground)paint();zoomLabel();draw()}
 function draw(){const r=devicePixelRatio||1;g.setTransform(r,0,0,r,0,0);g.fillStyle='#1f211b';g.fillRect(0,0,VW,VH);g.setTransform(r,0,0,r,-cam.x*r,-cam.y*r);g.drawImage(ground,0,0,W*T,H*T);
   const box=(x,y,f,s)=>{g.fillStyle=f;g.fillRect(x*T+1,y*T+1,T-2,T-2);if(s){g.strokeStyle=s;g.lineWidth=2;g.strokeRect(x*T+2,y*T+2,T-4,T-4)}};
@@ -369,13 +403,13 @@ const tween=(ms,fn)=>new Promise(ok=>{if(calm||document.hidden||!ms){fn(1);draw(
 const wait=ms=>new Promise(r=>setTimeout(r,calm?ms/3:ms));
 async function walk(u,o){await show(u,o);const p=[];for(let n=o;n;n=n.p)p.unshift(n);for(let i=1;i<p.length;i++)await tween(75,k=>{vis[u.id]={x:p[i-1].x+(p[i].x-p[i-1].x)*k,y:p[i-1].y+(p[i].y-p[i-1].y)*k}});delete vis[u.id];u.x=o.x;u.y=o.y;draw()}
 async function float(x,y,t,c){const f={x,y,t,c,k:0};floats.push(f);await tween(420,k=>f.k=k);floats.splice(floats.indexOf(f),1);draw()}
-async function battle(a,d,steps){await show(a,d);const f=forecast(S,a,d,undefined,steps),before={[a.id]:a.hp,[d.id]:d.hp},ev=fight(S,a,d,steps),end={[a.id]:a.hp,[d.id]:d.hp};a.hp=before[a.id];d.hp=before[d.id];
+async function battle(a,d,steps){await show(a,d);await preFight(a,d);const f=forecast(S,a,d,undefined,steps),before={[a.id]:a.hp,[d.id]:d.hp},ev=fight(S,a,d,steps),end={[a.id]:a.hp,[d.id]:d.hp};a.hp=before[a.id];d.hp=before[d.id];
   const by=i=>i===a.id?a:d;let tx=[];
   const close=!calm&&!document.hidden&&(scenes==='all'||scenes==='mine'&&a.side===S.player);if(close)await scene(a,d,ev,f);
   for(const e of ev){const t=by(e.to);if(e.by&&!close){const s=by(e.by),dx=t.x-s.x,dy=t.y-s.y;if(Math.abs(dx)+Math.abs(dy)>1){await tween(220,k=>{ui.shot={x:(s.x+.5+dx*k)*T,y:(s.y+.5+dy*k)*T,dx:dx*T/3,dy:dy*T/3}});ui.shot=null}else{await tween(150,k=>{const z=Math.sin(k*Math.PI)*.4;vis[s.id]={x:s.x+dx*z,y:s.y+dy*z}});delete vis[s.id]}}
     if(e.hit)t.hp=Math.max(e.hp,.01);if(!close)await float(t.x,t.y,e.hit?'−'+e.dm:'Miss',e.hit?'#ff8a7a':'#fff');
     tx.push(e.kind==='stakes'?`The stakes wound ${t.name} for ${e.dm}.`:`${by(e.by).name} ${e.hit?`hits ${t.name} for ${e.dm}`:`misses ${t.name}`}.`);if(e.hit&&e.hp===0){t.hp=0;tx.push(`${t.name} falls.`)}}
-  a.hp=end[a.id];d.hp=end[d.id];say(tx.join(' '));draw()}
+  a.hp=end[a.id];d.hp=end[d.id];say(tx.join(' '));draw();await postFight(a,d)}
 /* ---------- close-up fight scene ---------- */
 const stage=$('stage'),q=stage.getContext('2d'),buf=document.createElement('canvas');let scenes='all',skip=false;
 stage.addEventListener('click',()=>{skip=true});
@@ -389,8 +423,8 @@ function backdrop(w,h,tl,tr){const b=document.createElement('canvas');b.width=w;
     if(t==='s')for(let j=0;j<5;j++){const x=w*(i?.94:.06)+(i?-1:1)*j*w*.035,d=i?-1:1;L(c,[[x,h*.8],[x+d*w*.05,h*.52]],'#3f2c1b',w*.016);P(c,[[x+d*w*.04,h*.55],[x+d*w*.068,h*.43],[x+d*w*.06,h*.55]],'#c9ab78')}});
   return b}
 async function scene(a,d,ev,f){
-  const r=devicePixelRatio||1,w=VW,h=Math.round(Math.min(w*(w<520?.72:.62),VH-PB-6)),lf=a.side==='E'?a:d,rt=lf===a?d:a,far=dist(a,d)>1,fx=[],hero=h*.44;
-  stage.width=w*r;stage.height=h*r;stage.style.height=h+'px';stage.style.top=Math.max(0,Math.min(VH-PB-h-6,(innerHeight-h)/2-cv.getBoundingClientRect().top))+'px';stage.hidden=false;skip=false;$('bar').innerHTML='<p>Tap the fight to skip it</p>';
+  const r=devicePixelRatio||1,w=Math.min(VW,1100),h=Math.round(Math.min(w*(w<520?.72:.62),VH-PB-6)),lf=a.side==='E'?a:d,rt=lf===a?d:a,far=dist(a,d)>1,fx=[],hero=h*.44;
+  stage.width=w*r;stage.height=h*r;stage.style.height=h+'px';stage.style.width=w+'px';stage.style.left=(VW-w)/2+'px';stage.style.top=Math.max(0,Math.min(VH-PB-h-6,(innerHeight-h)/2-cv.getBoundingClientRect().top))+'px';stage.hidden=false;skip=false;$('bar').innerHTML='<p>Tap the fight to skip it</p>';
   const ter=u=>S.map[u.y][u.x],bg=backdrop(w,h,ter(lf),ter(rt)),foot=h*.78,o={};
   for(const[u,x,dir]of[[lf,far?.2:.3,1],[rt,far?.8:.7,-1]])o[u.id]={u,x,hx:x,y:0,dir,rot:0,pose:0,sq:1,fl:0,al:1,hp:u.hp,show:u.hp,F:u===a?f.a:f.b};
   let open=0,shake=0,top=a.id,white=0;
@@ -446,10 +480,10 @@ const scouts=()=>{const k=S.plan&&S.plan[S.player==='E'?'F':'E'];return k&&(S.pl
 const B=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
 const sides=()=>`<div class="row">${['E','F'].map(s=>`<button data-side="${s}" aria-pressed="${S.player===s}">Lead the ${SN[s]}</button>`).join('')}</div>`;
 function result(){const f=S.units.filter(u=>u.hp<=0&&META[u.id].fate);return`<p><b>${S.won.why}</b></p><p>Fallen: ${lost(S,'E')} English, ${lost(S,'F')} French, in ${S.turn} turn${S.turn>1?'s':''}.</p><p class="soft">${S.won.s==='E'?'In 1415 it also ended this way: the English won against a much larger army.':'In 1415 it went the other way. The French advance stuck in the mud and the English won.'} The enemy may not fight the same way next time.</p>
-  <div class="row">${B('again','Fight again','go')}${B('swap','Lead the '+SN[S.player==='E'?'F':'E'])}</div>${f.length?`<ul>${f.map(u=>`<li><b>${esc(u.name)}</b> fell here. In history: ${esc(META[u.id].fate)}</li>`).join('')}</ul>`:''}`}
+  <div class="row">${B('tale','What happened in 1415','go','data-k="after"')}${B('again','Fight again')}${B('swap','Lead the '+SN[S.player==='E'?'F':'E'])}</div>${f.length?`<ul>${f.map(u=>`<li><b>${esc(u.name)}</b> fell here. In history: ${esc(META[u.id].fate)}</li>`).join('')}</ul>`:''}`}
 function panel(){const p=$('panel');let h='';
   if(S.won)h=`<h2>${S.won.s===S.player?'The day is yours':'The day is lost'}</h2>`+result();
-  else if(S.phase==='deploy')h=`<h2>${S.player==='E'?'Hold the narrow ground':'Break the English line'}</h2>${sides()}<p>${ui.sel?`<b>${esc(ui.sel.name)}</b>: tap a pale tile, or another of your people to swap.`:'Tap two of your people to swap them, or move one to any pale tile.'}</p>
+  else if(S.phase==='deploy')h=`<h2>${S.player==='E'?'Hold the narrow ground':'Break the English line'}</h2>${sides()}<div class="row">${B('tale','Watch the story','','data-k="open"')}</div><p>${ui.sel?`<b>${esc(ui.sel.name)}</b>: tap a pale tile, or another of your people to swap.`:'Tap two of your people to swap them, or move one to any pale tile.'}</p>
    <p class="soft">${S.player==='E'?'Win by felling 9 French captains, or by holding through turn 10. You lose if Henry falls or 7 of your people do.':'Win by felling Henry, or any 7 English, before turn 10 ends. You lose if 9 of yours fall. Brabant arrives on turn 4.'}</p>
    <p>${S.player==='E'?'You are hungry, tired and outnumbered, with woods on both sides and a wet ploughed field in front. Make them come to you.':'You have the numbers and the horses. Between you and the king lie mud, stakes and longbows. Keep your men from bunching up.'}</p>`;
   else if(ui.target){const a=ui.sel,d=ui.target,f=forecast(S,a,d,undefined,ui.steps),z=(u,v)=>`<div style="--c:${SC[u.side]}"><p>${esc(u.name)}</p><b>${v.n?`${v.dmg}${v.n>1?' × 2':''}`:'No reply'}</b><p class="soft">${v.n?`${v.hit}% to hit`:'Out of reach'}</p><p class="soft">Health ${Math.ceil(u.hp)}</p>${v.n?`<p class="soft">${v.notes.join('. ')}</p>`:''}</div>`;
@@ -460,7 +494,7 @@ function panel(){const p=$('panel');let h='';
   else{const n=live(S,S.player).filter(u=>!u.acted).length;h=`<h2>Your turn</h2><p>${n?`${n} of your people can still act. Tap one to see where they can go.`:'Everyone has acted.'}</p>${scouts()}<p class="soft">Tap an enemy to see who they are and how far they reach.</p>`}
   p.innerHTML=h;faces(p);$('tools').innerHTML=tools();bar();
   $('score').innerHTML=S.phase==='deploy'?'':`<span>Turn ${S.turn} of ${LAST}</span><span>English fallen ${lost(S,'E')} of 7</span><span>French fallen ${lost(S,'F')} of 9</span>`}
-const tools=()=>`<button data-a="tr" aria-pressed="${terr}">Show ground</button><button data-a="sc">Fight scenes: ${{all:'all',mine:'my turn',off:'off'}[scenes]}</button><button data-a="people">The people</button>${S.phase==='play'&&!S.won?`<button data-a="again" ${busy?'disabled':''}>Restart</button>`:''}`;
+const tools=()=>`${!slim&&document.fullscreenEnabled?`<button data-a="full">${document.fullscreenElement?'Leave full screen':'Full screen'}</button>`:''}<button data-a="tr" aria-pressed="${terr}">Show ground</button><button data-a="sc">Fight scenes: ${{all:'all',mine:'my turn',off:'off'}[scenes]}</button><button data-a="chat">Battle talk: ${chatty?'on':'off'}</button><button data-a="story">The story</button><button data-a="people">The people</button>${S.phase==='play'&&!S.won?`<button data-a="again" ${busy?'disabled':''}>Restart</button>`:''}`;
 /* the buttons on the map */
 const near=()=>ui.sel?foes(ui.sel).filter(e=>inR(ui.sel,dist(e,ui.sel))):[];
 function bar(){const u=ui.sel,play=S.phase==='play';let h;
@@ -515,21 +549,21 @@ async function enemy(){const G=S;busy=true;ui={};refresh();await wait(350);
   for(const u of order(S,S.side)){if(S!==G)return;if(u.hp<=0||S.won)continue;const t=think(S,u);if(t.o.n){ui.look=null;await walk(u,t.o)}place(u,t.o);
     if(t.heal)await doHeal(u,t.heal);else if(t.t){ui.target=null;await battle(u,t.t,t.o.n);panel()}draw();if(t.t||t.heal)await wait(140)}
   busy=false;if(S.won)return over();next()}
-function next(){const l=endSide(S);ui={};save();if(S.won)return over();refresh();if(l)say('Anthony of Brabant gallops in late, wearing a trumpeter’s banner for a surcoat.');if(S.side!==S.player)enemy();else if(!l)say(`Turn ${S.turn}. ${S.turn===LAST?'Last light.':''}`)}
+async function next(){const l=endSide(S);ui={};save();if(S.won)return over();refresh();if(l){busy=true;await chat(LINES.late);busy=false;refresh();say('Anthony of Brabant has arrived.')}if(S.side!==S.player)enemy();else if(!l)say(`Turn ${S.turn}. ${S.turn===LAST?'Last light.':''}`)}
 function fresh(p){if(sheet.open)sheet.close();S=newGame(p);ui={};vis={};floats=[];busy=false;say('');paint();save();const l=leader();centre(l.x,l.y);panel();draw()}
 const pack=()=>{const c=JSON.parse(JSON.stringify(S));if(ui.sel&&ui.from&&c.phase==='play'){const u=c.units.find(u=>u.id===ui.sel.id);if(u&&!u.acted){u.x=ui.from.x;u.y=ui.from.y}}return c};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch{}}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.vs){vsT=b.dataset.vs;return versus()}if(b.dataset.tab){tab=b.dataset.tab;return rulesSheet()}if(b.dataset.side)return fresh(b.dataset.side);
-  const A={begin(){S.phase='play';try{if(!localStorage.getItem('we-few-fought-'+S.player))S.plan[S.player==='E'?'F':'E']=S.player==='E'?'rush':'hold'}catch{}ui={};save();refresh();say('');if(S.side!==S.player)enemy();else say('Turn 1. The French are waiting. Let them come, or provoke them with arrows.')},hit:attack,undo,wait(){finish()},end(){if(!b.dataset.sure&&live(S,S.player).every(u=>!u.acted)){b.dataset.sure=1;b.textContent='Nobody has acted. End?';return}if(ui.sel)undo();ui={};next()},
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.vs){vsT=b.dataset.vs;return versus()}if(b.dataset.tab){tab=b.dataset.tab;return rulesSheet()}if(b.dataset.side){const k=b.dataset.side;fresh(k);if(!told(k))chapter(k);return}
+  const A={begin(){S.phase='play';try{if(!localStorage.getItem('we-few-fought-'+S.player))S.plan[S.player==='E'?'F':'E']=S.player==='E'?'rush':'hold'}catch{}ui={};save();busy=true;refresh();say('');(async()=>{if(!told('field-'+S.player))await chat(LINES[S.player]);busy=false;refresh();if(S.side!==S.player)enemy();else say('Turn 1. The French are waiting. Let them come, or provoke them with arrows.')})()},hit:attack,undo,wait(){finish()},end(){if(!b.dataset.sure&&live(S,S.player).every(u=>!u.acted)){b.dataset.sure=1;b.textContent='Nobody has acted. End?';return}if(ui.sel)undo();ui={};next()},
     aim(){const t=near(),i=t.indexOf(ui.target);if(i<0)t.sort((a,c)=>value(S,ui.sel,c,ui.sel)-value(S,ui.sel,a,ui.sel));ui.target=t[(i+1)%t.length];refresh();show(ui.sel,ui.target)},
     next(){const l=live(S,S.player).filter(u=>!u.acted),i=l.findIndex(u=>u.id===lastPick);const u=l[(i+1)%l.length];if(u){lastPick=u.id;pick(u)}},
     zoom(){if(whole())zoomTo(CLOSE,(ui.sel||leader()).x,(ui.sel||leader()).y);else zoomTo(FIT,W/2-.5,H/2-.5)},
-    rules:rulesSheet,close(){sheet.close()},result(){open(S.won.s===S.player?'The day is yours':'The day is lost',result())},
+    rules:rulesSheet,story:storySheet,tale(){chapter(b.dataset.k)},read(){open('Read next',READ)},chat(){chatty=!chatty;try{localStorage.setItem('we-few-chat',chatty?'1':'0')}catch{}panel();if(sheet.open)A.menu()},close(){sheet.close()},full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})},result(){open(S.won.s===S.player?'The day is yours':'The day is lost',result())},
     menu(){open('More','<div class="row">'+tools()+'</div>')},
     people(){open('The people, and what became of them',`<div class="cast">${[...DATA,LATE].map(d=>person(d[0])).join('')}</div>`)},
     who(){open('Who they were',`<div class="cast">${person(b.dataset.u)}</div><div class="row">${B('people','Everyone on the field')}</div>`)},dz(){danger=!danger;refresh()},sc(){scenes={all:'mine',mine:'off',off:'all'}[scenes];try{localStorage.setItem('we-few-scenes',scenes)}catch{}panel();if(sheet.open)A.menu()},tr(){terr=!terr;if(sheet.open)sheet.close();paint();panel();draw()},again(){if(S.won||b.dataset.sure)return fresh(S.player);b.dataset.sure=1;b.textContent='Lose this battle and restart?'},swap(){fresh(S.player==='E'?'F':'E')},
     stake(){const u=ui.sel;ui.target=null;ui.placing=true;ui.tiles=ui.hit=null;ui.spot=D4.map(([a,b])=>({x:u.x+a,y:u.y+b})).filter(o=>inb(o.x,o.y)&&!at(S,o.x,o.y)&&'.m'.includes(S.map[o.y][o.x]));if(!ui.spot.length){ui.placing=false;marks();say('No room beside this archer for stakes.')}refresh()}};
-  const a=b.dataset.a;if(!busy||['dz','tr','sc','rules','close','menu','people','who'].includes(a)||a==='zoom'&&stage.hidden)A[a]?.()});
+  const a=b.dataset.a;if(!busy||['full','chat','dz','tr','sc','rules','close','menu','people','who'].includes(a)||a==='zoom'&&stage.hidden)A[a]?.()});
 /* drag to look around, pinch to zoom, tap to play */
 const touch=new Map();let dragged=false,down=null;
 const mid=()=>{const p=[...touch.values()],b=cv.getBoundingClientRect();return{x:p.reduce((s,o)=>s+o.x,0)/p.length-b.left,y:p.reduce((s,o)=>s+o.y,0)/p.length-b.top,d:p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0}};
@@ -540,7 +574,7 @@ for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{touch.dele
 cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const b=cv.getBoundingClientRect();zoomAt(T*Math.exp(-e.deltaY*.01),e.clientX-b.left,e.clientY-b.top);zoomLabel();bar();draw()},{passive:false});
 cv.addEventListener('click',e=>{if(dragged)return;const b=cv.getBoundingClientRect(),x=Math.floor((e.clientX-b.left+cam.x)/T),y=Math.floor((e.clientY-b.top+cam.y)/T);cur=null;if(tiny())return inb(x,y)&&zoomTo(CLOSE,x,y);tap(x,y)});
 cv.addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();cur=cur||{x:5,y:9};const x=cur.x+d[0],y=cur.y+d[1];if(inb(x,y))cur={x,y};draw();show(cur)}else if((e.key==='Enter'||e.key===' ')&&cur){e.preventDefault();tap(cur.x,cur.y)}else if(e.key==='Escape'&&!busy&&S.phase==='play')undo()});
-addEventListener('resize',size);
+addEventListener('resize',size);document.addEventListener('fullscreenchange',()=>{$('tools').innerHTML=tools()});
 const RULES=[
 ['Mud wins battles','Each muddy tile costs armoured men and horses two steps. While they stand in it they hit less, dodge less, and quicker fighters strike them twice. Archers and crossbowmen cross it as if it were dry.'],
 ['Stakes stop horses','A horse cannot enter stakes, and attacking someone who stands in them costs the rider 6 health. They shelter only the man standing there, and he has to leave them to chase anyone. Each archer carries one more bundle to plant.'],
@@ -554,6 +588,154 @@ const RULES=[
 ['Men fight for a leader','Within 2 tiles of Henry or d’Albret, their men gain +10 hit and +1 damage. Where a leader stands is where the line is strongest, and where the enemy most wants to be.'],
 ['The day is short','Dusk after turn 10 belongs to the English. Brabant reaches the French on turn 4. Patience helps both sides, but not equally, and not for ever.']].map(r=>`<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
 $('rules').innerHTML=RULES;
+/* ---------- story: campaign map, conversations, lines on the field ----------
+   A step is {at:[lon,lat],w:degrees wide,go:[route,0..1],big:place} for the map, or {bg,l,r} for a conversation.
+   who = speaker, say = words, note = what is recorded and what is imagined. */
+const TALE={
+open:[
+ {at:[.4,50.6],w:13,say:'It is 1415. England and France have been at war, on and off, for nearly eighty years.'},
+ {at:[.4,50.6],w:12,big:'London',say:'Henry V of England, still in his twenties, claims the French crown through his great-grandfather, Edward III. Months of talks have failed.'},
+ {at:[2,49.3],w:7,big:'Paris',say:'The French king, Charles VI, suffers long bouts of mental illness. While he is unwell, the great nobles of France fight each other for power.'},
+ {at:[-.4,50.2],w:5,go:['sea',1],big:'Harfleur',say:'In August, Henry crosses the Channel with an army of perhaps 12,000 and lays siege to the port of Harfleur.'},
+ {at:[.5,49.6],w:3,go:['sea',1],big:'Harfleur',say:'The town holds out for about five weeks. Dysentery sweeps through the English camp. Many die, and many more are too sick to go on.'},
+ {at:[1.2,50.2],w:4.4,go:['march',.03],big:'Calais',say:'Henry could sail home. Instead, on 8 October, he sets out to walk to Calais, which the English already hold.'},
+ {at:[1.5,50.05],w:2.6,go:['march',.3],big:'Blanchetaque',say:'He means to cross the River Somme near the sea, at the ford of Blanchetaque. The French are already guarding it.'},
+ {at:[2.3,49.95],w:2.6,go:['march',.66],big:'Voyennes',say:'So he turns inland, away from Calais, looking for a way over. Food runs short. On 19 October, far upstream, the army finally crosses.'},
+ {at:[2.3,50.4],w:2.4,go:['march',1],big:'Azincourt',say:'On 24 October the road to Calais is blocked. A French army is waiting across it, beside a village called Azincourt.'},
+ {at:[2.2,50.45],w:1.5,go:['march',1],big:'Azincourt',say:'The English will call it Agincourt. Whose story will you follow?',pick:1}],
+E:[
+ {bg:'camp',l:'mors',r:'will',title:'The English camp, the night of 24 October',who:'mors',say:'Drink it slowly. You haven’t been right since Harfleur.'},
+ {who:'will',say:'Half the company hasn’t. Listen to the French over there. I can hear them talking from here.'},
+ {who:'mors',say:'Then keep your own voice down. The king wants silence tonight. A gentleman who breaks it loses his horse and armour.'},
+ {who:'will',say:'And an archer?'},
+ {who:'mors',say:'His right ear.',note:'Recorded: the order for silence and both punishments come from accounts of the battle. This conversation is imagined.'},
+ {who:'will',say:'…I’ll whisper, then. Is there any bread?'},
+ {bg:'camp',l:'henry',r:'gam',title:'Near the king’s lodging',who:'henry',say:'You went to look at them. How many?'},
+ {who:'gam',say:'Enough to be killed, sire. Enough to be captured. And enough to run away.',note:'Legend: this line has been told about Dafydd Gam for centuries, but we found no account from his own time that records it.'},
+ {who:'henry',say:'And the ground?'},
+ {who:'gam',say:'Fresh ploughed, and soaked through. The woods close in on both sides. However many they are, they can’t all reach us at once.'},
+ {bg:'camp',l:'henry',r:'hun',title:'Later that night',who:'hun',say:'I wish we had ten thousand more of the best archers in England, sire. They’d be glad to be here.'},
+ {who:'henry',say:'I wouldn’t take one more man if I could. These are the people God has given me.',note:'Recorded: a royal chaplain who was there tells of Sir Walter Hungerford’s wish and the king’s answer, reworded here. Shakespeare later turned it into the St Crispin’s Day speech.'},
+ {l:'henry',r:'erp',who:'erp',say:'They can afford to wait, sire. We can’t. There’s nothing left to eat.'},
+ {who:'henry',say:'Do the archers still have their stakes?'},
+ {who:'erp',say:'Every man has carried his since the Somme.'},
+ {who:'henry',say:'Then let them sleep, if they can. Tomorrow we hold the narrow ground.'}],
+F:[
+ {bg:'hall',l:'orl',r:'bou',title:'A royal council, some days before the battle',who:'bou',say:'Let him walk home. He’s hungry, his men are sick, and winter is coming. Every mile hurts him more than a battle would.'},
+ {who:'orl',say:'He took Harfleur while we watched. If he walks into Calais now, people will say we were afraid of him.'},
+ {who:'bou',say:'I’ve been a prisoner before, my lord. I can promise you it wasn’t courage we were short of that day.',note:'Recorded: Boucicaut was captured in 1396 at Nicopolis, where another great French-led army charged too soon.'},
+ {l:'orl',r:'alb',who:'alb',say:'I’ve said the same as the Marshal, and we’ve been outvoted. We fight.',note:'Recorded: accounts say d’Albret and Boucicaut both argued against a battle and were overruled. The words are imagined.'},
+ {bg:'camp',l:'col',r:'bou',title:'The French camp, the night of 24 October',who:'col',say:'My lord, where do the crossbows stand tomorrow?'},
+ {who:'bou',say:'I had you at the front, out on the sides, where you could answer their bows.',note:'Recorded: a French battle plan from this campaign survives, and it places archers and crossbowmen near the front.'},
+ {who:'col',say:'And now?'},
+ {who:'bou',say:'Now every great lord in France wants to be in the front rank. There’ll hardly be room to lift an arm.'},
+ {who:'col',say:'So we’ll be behind them. With a fine view of their backs.'},
+ {bg:'camp',l:'orl',r:'alb',title:'Before dawn',who:'orl',say:'We have the numbers, Constable. Why do you look like that?'},
+ {who:'alb',say:'It has rained all night on a ploughed field. We have the numbers, my lord. Look at those woods, and tell me where you’d put them.'},
+ {who:'orl',say:'And Brabant?'},
+ {who:'alb',say:'Still riding. He swears he’ll be here.'}],
+after:[
+ {bg:'field',title:'What happened in 1415',say:'You fought your own battle. This is the real one. On 25 October, after hours of waiting, Henry moved his army forward until his archers could reach the French.'},
+ {say:'French horsemen charged the archers on both sides. Too few of them came. Arrows and stakes broke the charge, and frightened horses ran back through their own men.'},
+ {say:'Thousands of armoured men followed on foot, through mud the horses had churned up. The front ranks were exhausted when they arrived, and the crowd behind kept pushing.'},
+ {bg:'dusk',l:'henry',r:'mors',title:'After the fighting',who:'mors',say:'Hold still, sire. This dent in your helmet… somebody nearly had you.'},
+ {who:'henry',say:'My brother?'},
+ {who:'mors',say:'Gloucester will live. They say you stood over him until he was carried away.',note:'Recorded: later accounts tell of the blow to Henry’s helmet and of him defending his wounded brother. This conversation is imagined.'},
+ {l:null,r:null,title:'The prisoners',say:'Late in the day, the English baggage was attacked and Henry feared a new French charge. He ordered the prisoners killed. Historians still argue about why, and about how many died.'},
+ {l:'mors',r:'will',who:'will',say:'They’d given up. They’d handed us their gloves.'},
+ {who:'mors',say:'I know.',note:'Imagined: we don’t have the thoughts of ordinary archers. Handing over a glove was a usual way to surrender.'},
+ {l:null,r:null,title:'The name',say:'When it was over, Henry asked a French herald the name of the nearest castle. Battles were named after places like that. The answer was Azincourt.'},
+ {l:'orl',title:'The poet',say:'Charles of Orléans, aged 20, was found alive under a heap of bodies. He spent the next 25 years as a prisoner in England, and became one of the great French poets of his age.'},
+ {at:[1,50.6],w:5,go:['march',1],home:1,big:'Calais',title:'The road home',say:'Henry reached Calais, sailed home, and was welcomed into London on 23 November.'},
+ {at:[2,49.6],w:6,big:'Paris',say:'In 1420 a treaty made him heir to the throne of France. He died in 1422, about seven weeks before the sick old king he was meant to follow. He was never crowned there.'},
+ {at:[2.14,50.46],w:1.6,big:'Azincourt',title:'What we still don’t know',say:'How outnumbered were the English? Anne Curry, working from pay records, thinks it was nearer 9,000 against 12,000. Clifford Rogers, trusting the chronicles more, thinks it was several to one.'}]};
+const READ=`<p>If this battle caught your interest, here is where to go next.</p><ul>
+ <li><b>Agincourt</b> by Juliet Barker. Tells the whole campaign as a story. A good first book.</li>
+ <li><b>1415 Agincourt: A New History</b> by Anne Curry. Follows the pay records, and questions the famous numbers.</li>
+ <li><b>The Battle of Agincourt: Sources and Interpretations</b> by Anne Curry. What the people of the time actually wrote.</li>
+ <li><b>Henry V</b> by William Shakespeare. A great play, written about 184 years later. Enjoy it, but don’t trust it.</li>
+ <li><b>The poems of Charles of Orléans</b>, written in captivity, in French and in English.</li></ul>`;
+/* lines spoken on the field: [speaker, words, note] */
+const LINES={
+ E:[['erp','Stakes in! Points toward the horses!'],['will','They’re not moving. They’ve stood there for hours.'],['henry','Then we’ll have to wake them up. Stay close to me, and stay out of that mud.'],['erp','Now strike!','Recorded: Erpingham threw his baton in the air and shouted something the French heard as “Nestroque”. “Now strike” is a guess at what he said.']],
+ F:[['cli','Half my riders have wandered off, my lord. I’ll go with the ones I have.','Recorded: a chronicle says far fewer horsemen joined the charge than had been planned.'],['alb','Every man wants to be first across. See that you’re not first and alone.'],['bou','And look at that field. Save some strength for the far side of it.']],
+ late:[['bra','Am I late? I left my armour on the road. Somebody lend me a banner!','Recorded: Brabant rode ahead of his own baggage. He is said to have cut a hole in a trumpeter’s banner and worn it as a surcoat.'],['alb','You came, my lord. That’s enough.']],
+ duel:[['ale','Henry of Lancaster! I swore I’d reach you.'],['henry','You have. Now what?']],
+ stakes:[['ned','Hold your ground! The horse can see the points, even if the rider can’t!']],
+ mud:[['will','He can’t lift his feet. Leave the bow, use the mallet!']],
+ glos:[['henry','Humphrey’s down! Stand around him!'],['glos','I’m only sitting, brother. Mind your own head.']],
+ king:[['gam','Sire, your helmet!'],['henry','It did its work. Close up!']],
+ fall:{henry:['Get them home… get my people home.'],york:['I had hoped… to lead the line.'],gam:['Tell them in Brecon… I stood next to him.'],glos:['Brother… I can’t feel my leg.'],will:['Sixpence a day… they still owe me for June.'],erp:['I’m too old… to be surprised.'],camoys:['Hold the left… somebody hold the left.'],
+  alb:['I told them. God forgive me… I told them.'],bou:['Nicopolis… all over again.'],orl:['There’s a line for this… I had it a moment ago.'],ale:['So close… I saw his crown.'],sav:['Ride on! Ride…'],bra:['I did say… I’d be here.'],jeh:['It’s not even… my own armour.'],ram:['We never… loosed a volley.']}};
+const COAST=[[[-5.71,50.07],[-5.2,49.96],[-5.05,50.18],[-4.75,50.33],[-4.2,50.33],[-3.95,50.3],[-3.65,50.22],[-3.5,50.4],[-3.45,50.62],[-3,50.71],[-2.55,50.6],[-2.45,50.52],[-2.38,50.63],[-1.95,50.6],[-1.85,50.72],[-1.55,50.73],[-1.35,50.85],[-1.1,50.78],[-.78,50.73],[-.25,50.82],[.25,50.74],[.62,50.86],[.97,50.91],[1.2,51.08],[1.4,51.15],[1.44,51.36],[.9,51.36],[.7,51.46],[.42,51.47],[.6,51.53],[.95,51.6],[1,51.8],[1.28,51.95],[1.6,52.15],[1.76,52.48],[1.65,52.75],[1.3,52.93],[.5,52.97],[.35,52.8],[.1,52.9],[.35,53.15],[.1,53.5],[-.1,54.1],[-1.2,54.7],[-1.6,55.4],[-3.2,55.4],[-3.5,54.5],[-2.9,54.1],[-3,53.6],[-3.1,53.35],[-4.3,53.3],[-4.5,53.3],[-4.3,53.1],[-4.7,52.8],[-4.1,52.85],[-4.1,52.4],[-4.7,52.1],[-5.3,51.9],[-5.1,51.65],[-4.7,51.65],[-4.3,51.7],[-4.2,51.55],[-3.6,51.42],[-3.1,51.42],[-2.65,51.62],[-3,51.3],[-3.05,51.2],[-3.6,51.23],[-4.2,51.2],[-4.25,51.05],[-4.55,50.95],[-4.75,50.67],[-5.05,50.42],[-5.5,50.2]],
+ [[-1.58,50.66],[-1.3,50.58],[-1.07,50.68],[-1.3,50.77]],
+ [[9,54],[5.5,53.4],[4.75,52.95],[4.5,52.3],[4.1,51.98],[3.6,51.6],[3.4,51.37],[2.9,51.23],[2.37,51.05],[1.85,50.97],[1.58,50.87],[1.6,50.73],[1.57,50.5],[1.55,50.25],[1.68,50.19],[1.45,50.1],[1.08,49.93],[.7,49.87],[.37,49.77],[.18,49.7],[.07,49.52],[.15,49.47],[.4,49.48],[.23,49.42],[.06,49.36],[-.25,49.29],[-.7,49.35],[-1.1,49.37],[-1.2,49.42],[-1.27,49.68],[-1.6,49.65],[-1.94,49.72],[-1.85,49.53],[-1.8,49.37],[-1.6,49.2],[-1.57,48.85],[-1.5,48.65],[-2,48.68],[-2.7,48.53],[-3.1,48.87],[-3.6,48.7],[-4.7,48.6],[-4.77,48.35],[-4.3,48.3],[-4.7,48.05],[-4.35,47.8],[-3.4,47.7],[-2.8,47.5],[-2.2,47.28],[-2.1,47],[-1.8,46.5],[-1.2,46],[-1.2,43],[9,43]]];
+const RIVERS=[[[.4,49.48],[.85,49.45],[1.1,49.44],[1.4,49.22],[1.9,48.98],[2.35,48.86],[3,48.4],[4.1,48.3]],[[1.64,50.19],[1.83,50.1],[2.3,49.9],[2.6,49.91],[2.93,49.93],[2.94,49.8],[3.07,49.75],[3.29,49.85]],[[.42,51.47],[-.1,51.5],[-.9,51.5],[-1.25,51.75]]];
+const PLACES={London:[-.1,51.5],Southampton:[-1.4,50.91],Harfleur:[.2,49.51],Rouen:[1.1,49.44],Paris:[2.35,48.86],Calais:[1.85,50.95],Amiens:[2.3,49.89],Blanchetaque:[1.74,50.15],Voyennes:[2.99,49.77],Azincourt:[2.14,50.46]};
+const ROUTE={sea:[[-1.4,50.88],[-1.25,50.78],[-1,50.6],[-.3,50],[.03,49.56],[.2,49.51]],march:[[.2,49.51],[.4,49.74],[1.1,49.88],[1.42,50.05],[1.62,50.12],[1.8,50.02],[2.05,49.93],[2.39,49.85],[2.66,49.83],[2.99,49.77],[3,49.96],[2.66,50.02],[2.3,50.28],[2.14,50.46]],home:[[2.14,50.46],[1.95,50.72],[1.85,50.95]]};
+META.hun={name:'Sir Walter Hungerford',side:'E',cls:'foot',arms:['#222222','#d2cbb8'],bio:'',fate:''};
+const tale=$('tale'),tc=$('tc'),tg=tc.getContext('2d'),tb=document.createElement('canvas');let steps=[],si=0,shot=null,tcam=null,tgo=null,done=null;
+const told=k=>{try{const v=localStorage.getItem('we-few-told-'+k);localStorage.setItem('we-few-told-'+k,'1');return!!v}catch{return true}};
+/* plays a list of steps; resolves with the button pressed on a choice, or null */
+function play(list){if(sheet.open)sheet.close();let bg=null,l=null,r=null,title='';steps=list.map(s=>{if(s.at){bg=null;l=r=null}else if(s.bg){bg=s.bg;l=r=null}if('l'in s)l=s.l;if('r'in s)r=s.r;if(s.title)title=s.title;return{...s,bg,l,r,title}});si=0;tcam=tgo=null;if(!tale.open)tale.showModal();step(0);return new Promise(ok=>done=ok)}
+function endTale(v=null){if(!done)return;const f=done;done=null;shot=null;if(tale.open)tale.close();f(v)}
+function step(n){if(n<0)return;if(n>=steps.length)return endTale();si=n;shot=steps[n];const s=shot,last=n===steps.length-1,m=s.who&&META[s.who];
+  $('tt').textContent=s.title||'';$('tx').innerHTML=`${m?`<h3 style="color:${m.side==='E'?'#f0a79c':'#a9c6ff'}">${esc(m.name)}</h3>`:''}<p>${esc(s.say)}</p>${s.note?`<p class="note">${esc(s.note)}</p>`:''}`;
+  $('tn').innerHTML=s.pick?['E','F'].map(k=>`<button class="go" data-tale="${k}">The ${SN[k]}</button>`).join(''):`<button data-tale="skip">${last?'Close':'Skip'}</button><span></span>${n?'<button data-tale="back">Back</button>':''}${last?'':'<button class="go" data-tale="next">Next</button>'}`;
+  ($('tn').querySelector('.go')||$('tn').querySelector('button')).focus({preventScroll:true});paintTale(true)}
+const LL=([a,b])=>[a*.643,-b];
+function paintTale(move){if(!shot||!tale.open)return;const r=devicePixelRatio||1,w=tale.clientWidth,h=tale.clientHeight,low=$('tk').offsetHeight;if(tc.width!==Math.round(w*r)||tc.height!==Math.round(h*r)){tc.width=Math.round(w*r);tc.height=Math.round(h*r)}
+  const s=shot;if(s.at){const t={x:LL(s.at)[0],y:LL(s.at)[1],w:s.w},g1=s.home?['home',1]:s.go||null;const c0=tcam||{...t,w:t.w*1.25},p0=g1&&tgo&&tgo[0]===g1[0]?tgo[1]:0;tcam=t;tgo=g1;const d=(c,k)=>{tg.setTransform(r,0,0,r,0,0);map(w,h-low,h,c,s,g1&&[g1[0],p0+(g1[1]-p0)*k])};
+    if(move&&!calm&&!document.hidden){const t0=performance.now(),f=()=>{if(shot!==s)return;const k=Math.min(1,(performance.now()-t0)/1500),e=k*k*(3-2*k);d({x:c0.x+(t.x-c0.x)*e,y:c0.y+(t.y-c0.y)*e,w:c0.w*(t.w/c0.w)**e},e);if(k<1)requestAnimationFrame(f)};f()}else d(t,1);return}
+  tg.setTransform(r,0,0,r,0,0);scenery(tg,s.bg,w,h,h-low);const floor=h-low;const gap=w<600?.19:.27;for(const[id,slot]of[[s.l,gap],[s.r,1-gap]].sort((a,b)=>(a[0]===s.who)-(b[0]===s.who)))if(id){const m=META[id],ph=Math.min(floor*.98,w*(w<600?1.02:.6)),solo=!s.l||!s.r,x=(solo?.5:slot)*w,on=!s.who||s.who===id,z=ph/122;
+    const bw=Math.ceil(w*r),bh=Math.ceil(h*r);tb.width=bw;tb.height=bh;const b=tb.getContext('2d'),flip=(slot<.5)!==(m.side==='E');b.setTransform(r*(flip?-1:1),0,0,r,x*r,(floor+ph*.3)*r);figure(b,0,-46*z,z,{id,side:m.side,cls:m.cls,arms:m.arms},true,0);
+    if(!on){b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-atop';b.fillStyle='rgba(16,15,12,.55)';b.fillRect(0,0,bw,bh)}tg.drawImage(tb,0,0,w,h)}
+  const gr=tg.createLinearGradient(0,floor-60,0,floor);gr.addColorStop(0,'rgba(20,20,16,0)');gr.addColorStop(1,'rgba(20,20,16,.85)');tg.fillStyle=gr;tg.fillRect(0,floor-60,w,60)}
+function map(w,h,full,c,s,go){const z=Math.min(w/(c.w*.643),h/(c.w*.5)),X=([a,b])=>[(a*.643-c.x)*z+w/2,(-b-c.y)*z+h*.52],trace=(p,close)=>{const q=p.map(X),n=q.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];if(close){tg.moveTo(...m(q[n-1],q[0]));for(let i=0;i<n;i++)tg.quadraticCurveTo(...q[i],...m(q[i],q[(i+1)%n]));tg.closePath()}else{tg.moveTo(...q[0]);for(let i=1;i<n-1;i++)tg.quadraticCurveTo(...q[i],...m(q[i],q[i+1]));tg.lineTo(...q[n-1])}},path=(p,close)=>{tg.beginPath();trace(p,close)};
+  tg.fillStyle='#41565b';tg.fillRect(0,0,w,full);tg.lineJoin=tg.lineCap='round';
+  for(const[lw,cl]of[[26,'rgba(160,190,185,.10)'],[14,'rgba(160,190,185,.14)'],[6,'rgba(190,210,195,.25)']]){tg.lineWidth=lw;tg.strokeStyle=cl;for(const p of COAST){path(p,1);tg.stroke()}}
+  for(const p of COAST){path(p,1);tg.fillStyle='#cdb98a';tg.fill();tg.lineWidth=2;tg.strokeStyle='#5b432b';tg.stroke()}
+  tg.save();tg.beginPath();for(const p of COAST)trace(p,1);tg.clip();const cell=c.w>6?.5:.17,lon=c.x/.643,lat=-c.y,rx=c.w*1.2;for(let a=Math.floor((lon-rx)/cell);a<(lon+rx)/cell;a++)for(let b=Math.floor((lat-rx*.6)/cell);b<(lat+rx*.6)/cell;b++){const k=rn(a,b,1),q=X([(a+rn(a,b,2))*cell,(b+rn(a,b,3))*cell]);if(k<.5||q[0]<-20||q[0]>w+20||q[1]<-20||q[1]>h+20)continue;
+    if(k<.62)L(tg,[[q[0]-7,q[1]+4],[q[0],q[1]-5],[q[0]+7,q[1]+4]],'rgba(91,67,43,.26)',1.5);else if(k<.86)for(let n=0;n<3;n++)E(tg,q[0]+n*7-7,q[1]-(n%2)*4,5,4.5,'rgba(95,100,55,.28)');else L(tg,[[q[0]-9,q[1]],[q[0]+9,q[1]]],'rgba(91,67,43,.14)',2)}tg.restore();
+  tg.strokeStyle='#557b82';tg.lineWidth=Math.max(2,Math.min(6,z*.016));for(const p of RIVERS){path(p);tg.stroke()}
+  const fs=w<600?14:17;if(c.w>4){tg.textAlign='center';tg.fillStyle='rgba(91,67,43,.55)';tg.font=`700 ${fs*1.9}px 'Grenze Gotisch',serif`;tg.fillText('England',...X([-1.3,52.1]));tg.fillText('France',...X([2.2,48.2]));tg.fillStyle='rgba(215,228,220,.6)';tg.font=`italic ${fs}px Cabin,sans-serif`;tg.fillText('The Channel',...X([-1.6,50.15]))}
+  else if(c.w<3.2){tg.textAlign='center';tg.fillStyle='#2f5158';tg.font=`italic ${fs}px Cabin,sans-serif`;tg.fillText('Somme',...X([2.6,49.96]))}
+  const line=(k,t)=>{const p=ROUTE[k].map(X),d=[0];for(let i=1;i<p.length;i++)d.push(d[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const end=d[d.length-1]*t,o=[p[0]];for(let i=1;i<p.length;i++){if(d[i]<=end)o.push(p[i]);else{const f=(end-d[i-1])/(d[i]-d[i-1]);o.push([p[i-1][0]+(p[i][0]-p[i-1][0])*f,p[i-1][1]+(p[i][1]-p[i-1][1])*f]);break}}
+    tg.setLineDash([9,8]);L(tg,o,'#9c2b22',4);tg.setLineDash([]);return o[o.length-1]};
+  if(go){if(go[0]!=='sea')line('sea',1);if(go[0]==='home')line('march',1);const e=line(go[0],go[1]);P(tg,[[e[0],e[1]-26],[e[0]+22,e[1]-20],[e[0],e[1]-13]],'#9c2b22');L(tg,[[e[0],e[1]],[e[0],e[1]-27]],'#2b190d',2.5)}
+  for(const k in PLACES){const big=s.big===k;if(!big&&(c.w>6&&!['London','Paris','Calais','Harfleur'].includes(k)||c.w>3.5&&['Blanchetaque','Voyennes','Azincourt'].includes(k)&&!(go&&go[0]!=='sea'&&k==='Azincourt'&&go[1]===1)))continue;const[x,y]=X(PLACES[k]);if(big){tg.strokeStyle='#9c2b22';tg.lineWidth=3;tg.beginPath();tg.arc(x,y,11,0,7);tg.stroke()}E(tg,x,y,big?5:4,big?5:4,'#2b190d');
+    tg.font=`700 ${big?fs*1.35:fs}px Cabin,sans-serif`;const right=x>w*.68;tg.textAlign=right?'right':'left';const tx=x+(right?-15:15),ty=y+(go&&big?fs*1.3:fs*.35);tg.lineWidth=4;tg.strokeStyle='rgba(222,204,160,.9)';tg.strokeText(k,tx,ty);tg.fillStyle='#2b190d';tg.fillText(k,tx,ty)}}
+function scenery(c,k,w,h,f){const K={camp:['#10161f','#2c3540','#1d2019'],hall:['#2a1d16','#5b3d28','#33231a'],field:['#7d8a92','#d8cfae','#57492f'],dusk:['#3c3442','#b8734a','#30281d']}[k]||['#222','#444','#222'],hz=f*.62,g1=c.createLinearGradient(0,0,0,hz);g1.addColorStop(0,K[0]);g1.addColorStop(1,K[1]);c.fillStyle=g1;c.fillRect(0,0,w,h);
+  if(k==='hall'){for(let i=0;i<4;i++){const x=w*(.02+i*.26),aw=w*.19;c.fillStyle='#1b120d';c.beginPath();c.moveTo(x,f);c.lineTo(x,f*.4);c.quadraticCurveTo(x,f*.14,x+aw/2,f*.08);c.quadraticCurveTo(x+aw,f*.14,x+aw,f*.4);c.lineTo(x+aw,f);c.fill();const gl=c.createRadialGradient(x+aw/2,f*.45,2,x+aw/2,f*.45,aw);gl.addColorStop(0,'rgba(255,190,100,.5)');gl.addColorStop(1,'rgba(255,170,80,0)');c.fillStyle=gl;c.fillRect(x-aw/2,0,aw*2,f);P(c,[[x+aw+w*.015,f*.2],[x+aw+w*.055,f*.2],[x+aw+w*.055,f*.55],[x+aw+w*.035,f*.5],[x+aw+w*.015,f*.55]],'#2f4f95')}return}
+  for(let i=0;i<46;i++){const x=w*(i+rn(i,4,5)*1.3-.6)/45,z=f*(.03+rn(i,2,2)*.05);E(c,x,hz-z*.4,z*.9,z,k==='field'?['#7d5335','#6d6830','#8b6233','#585f36'][i%4]:k==='dusk'?'#3a2b25':'#151b19')}
+  c.fillStyle=K[2];c.fillRect(0,hz,w,h-hz);
+  if(k==='camp'){for(let i=0;i<7;i++){const x=w*(.04+i*.155),y=hz+f*(.03+(i%3)*.05),z=f*.1*(1+(i%3)*.35);P(c,[[x-z*.8,y+z*.5],[x,y-z*.7],[x+z*.8,y+z*.5]],'#4a4c44');P(c,[[x,y-z*.7],[x+z*.8,y+z*.5],[x+z*.15,y+z*.5]],'#33352f')}
+    for(const[x,y]of[[.14,.8],[.5,.72],[.87,.8]]){const X=x*w,Y=y*f,gl=c.createRadialGradient(X,Y,2,X,Y,f*.28);gl.addColorStop(0,'rgba(255,170,80,.6)');gl.addColorStop(1,'rgba(255,140,60,0)');c.fillStyle=gl;c.fillRect(X-f*.3,Y-f*.3,f*.6,f*.6);E(c,X,Y,f*.012,f*.024,'#ffd890')}
+    for(let i=0;i<90;i++){const x=rn(i,1,9)*w,y=rn(i,2,8)*f;L(c,[[x,y],[x-4,y+16]],'rgba(190,205,220,.16)',1.2)}}
+  else for(let i=0;i<34;i++){const x=rn(i,3,3)*w,y=hz+rn(i,5,5)*(f-hz);L(c,[[x,y],[x+w*.07,y+3]],'rgba(20,14,8,.3)',3)}
+  if(k==='dusk')for(let i=0;i<9;i++){const x=w*(.05+rn(i,7,1)*.9),y=hz+rn(i,8,2)*(f-hz)*.6;L(c,[[x,y],[x+f*.03*(i%2?1:-1),y-f*.12]],'#1a1510',3)}}
+/* lines on the field */
+let chatty=true;try{chatty=localStorage.getItem('we-few-chat')!=='0'}catch{}
+let heard=null;const talk=$('talk');
+async function chat(lines,last){if(!chatty)return;const G=S;
+  for(const[id,t,n]of lines){const u=S.units.find(u=>u.id===id);if(!u||u.hp<=0&&!last)continue;await show(u);cur={x:u.x,y:u.y};draw();$('bar').innerHTML='';
+    talk.innerHTML=`<canvas width="168" height="168" data-f="${id}"></canvas><div><h3 style="color:${u.side==='E'?'#f0a79c':'#a9c6ff'}">${esc(u.name)}</h3><p>${esc(t)}</p>${n?`<p class="note">${esc(n)}</p>`:''}</div><div class="tb"><button class="go" data-talk="next">Next</button>${lines.length>1?'<button data-talk="skip">Skip</button>':''}</div>`;faces(talk);talk.hidden=false;$('log').classList.add('gone');{const y=(u.y+1)*T-cam.y,th=talk.offsetHeight+14;talk.classList.toggle('up',y>VH-PB-th&&y-T*1.5>0&&(y-T*1.3>th||VH-PB-y<y-T))}talk.querySelector('.go').focus({preventScroll:true});
+    const a=await new Promise(ok=>heard=ok);heard=null;if(a==='skip'||S!==G)break}
+  talk.hidden=true;cur=null;draw()}
+talk.addEventListener('click',e=>{const b=e.target.closest('button');heard?.(b?b.dataset.talk:'next')});
+const once=(k,l)=>{S.said=S.said||{};if(S.said[k])return;S.said[k]=1;return chat(l)};
+async function preFight(a,d){const p=new Set([a.id,d.id]),f=a.side==='F'?a:d,e=f===a?d:a;
+  if(p.has('henry')&&p.has('ale'))await once('duel',LINES.duel);
+  else if(a.cls==='horse'&&S.map[d.y][d.x]==='s')await once('stakes',[[d.cls==='bow'&&d.id!=='erp'?d.id:'ned',LINES.stakes[0][1]]]);
+  else if(a.cls==='bow'&&dist(a,d)===1&&bogged(S,d,d))await once('mud',[[a.id,LINES.mud[0][1]]])}
+async function postFight(a,d){for(const u of[a,d])if(u.hp<=0){if(LINES.fall[u.id])await chat([[u.id,LINES.fall[u.id][0]]],true)}
+    else if(u.id==='glos'&&u.hp<u.mhp/2)await once('glos',LINES.glos);else if(u.id==='henry'&&u.hp<u.mhp/2)await once('king',LINES.king)}
+/* choosing a side plays its chapter the first time */
+async function chapter(k){const v=await play(TALE[k]);if(k==='open'&&v){if(S.phase!=='deploy'||S.player!==v)fresh(v);told(v);await play(TALE[v])}else if(k==='after')open('Read next',READ+(S.won?`<div class="row">${B('result','How your battle ended')}</div>`:''));panel()}
+function storySheet(){open('The story',`<p>Conversations are imagined unless a note says otherwise. Notes tell you what the chronicles record.</p><div class="row">${S.phase==='deploy'||S.won?B('tale','The road to Agincourt','','data-k="open"'):''}${B('tale','The English camp','','data-k="E"')}${B('tale','The French camp','','data-k="F"')}${B('tale','What happened in 1415','','data-k="after"')}${B('read','Read next')}</div>`)}
+tale.addEventListener('click',e=>{const b=e.target.closest('button'),a=b&&b.dataset.tale;if(a==='back')step(si-1);else if(a==='skip')endTale();else if(a==='E'||a==='F')endTale(a);else if(!shot.pick)step(si+1)});
+tale.addEventListener('cancel',e=>{e.preventDefault();endTale()});
+addEventListener('resize',()=>paintTale());redo=()=>{if(shot&&!shot.at)paintTale()};
 /* matchup chart, worked out by the same rules the battle uses */
 let vsT='.';
 function versus(){const names={foot:'Man-at-arms',bow:'Longbow',xbow:'Crossbow',horse:'Knight'},C=Object.keys(names),
@@ -566,7 +748,7 @@ function versus(){const names={foot:'Man-at-arms',bow:'Longbow',xbow:'Crossbow',
   document.querySelectorAll('.vs').forEach(v=>v.innerHTML=`<h3>Who fares how against whom</h3><p>Average damage from one attack between ordinary fighters, attacking from open ground. Names, leaders and allies change it.<span class="sl"> Shown as dealt / taken.</span></p><div class="row">${[['.','On open ground'],['m','In mud'],['w','In the woods'],['s','At the stakes']].map(t=>`<button data-vs="${t[0]}" aria-pressed="${vsT===t[0]}">${t[1]}</button>`).join('')}</div><div class="tbl"><table><thead><tr><th>Attacker</th>${C.map(c=>`<th><span class="lg">Against </span>${names[c]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${r[2]}</th>${C.map(c=>cell(r[0],r[1],c)).join('')}</tr>`).join('')}</tbody></table></div>`)}
 versus();
 try{scenes=localStorage.getItem('we-few-scenes')||'all'}catch{}
-function start(d){let s=d&&d.units?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s&&s.units&&s.map){S=s;S.plan=S.plan||{E:'hold',F:'rush'};MAP0.forEach((l,y)=>[...l].forEach((t,x)=>{if(t==='m'&&S.map[y][x]==='.')S.map[y][x]='m'}))}size();panel();if(S.phase==='play'&&!S.won&&S.side!==S.player)enemyResume()}
+function start(d){let s=d&&d.units?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s&&s.units&&s.map){S=s;S.plan=S.plan||{E:'hold',F:'rush'};MAP0.forEach((l,y)=>[...l].forEach((t,x)=>{if(t==='m'&&S.map[y][x]==='.')S.map[y][x]='m'}))}size();panel();if(S.phase==='play'&&!S.won&&S.side!==S.player)enemyResume();if(!s&&!d&&S.phase==='deploy'&&!told('open'))chapter('open')}
 function enemyResume(){for(const u of live(S,S.side))u.acted=false;enemy()}
 start();
 window.__wf={scene,get S(){return S},tap,get ui(){return ui},get busy(){return busy},cam,get T(){return T},show};

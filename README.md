@@ -22,6 +22,9 @@ their army fought.
   `/*END ENGINE*/` with no page code, so they can be run on their own.
 - `art/`: for each character, a strip of three poses for fights (`-a`), a small
   board figure (`-b`) and a portrait (`-p`).
+- The story lives in `TALE` (map and conversations) and `LINES` (spoken in battle). Notes marked
+  Recorded, Legend or Imagined tell players what the chronicles say.
+- `tools/recolour.py` makes recoloured stand-ins from existing art.
 - Each side's computer picks one of three plans per battle (`PLANS`, `think`).
   `tools/plans.js` plays every plan against every other.
 - `tools/balance.js` plays 400 computer battles; `tools/play-styles.js` compares
