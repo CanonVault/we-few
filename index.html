@@ -27,8 +27,24 @@ header h1{font-size:36px}
 header p{color:var(--soft)}
 #score{margin-left:auto;display:flex;gap:16px;font-weight:700}
 main{display:grid;grid-template-columns:auto minmax(290px,1fr);gap:18px;align-items:start;padding-bottom:28px}
-#board{display:block;border-radius:6px;cursor:pointer;touch-action:manipulation}
-#field{position:relative;justify-self:center}
+#board{display:block;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#field{position:relative;justify-self:center;border-radius:6px;overflow:hidden}
+#bar{position:absolute;inset:auto 0 0;height:60px;display:flex;gap:8px;justify-content:center;align-items:center;padding:0 10px;background:rgba(24,25,20,.9)}
+#bar button{flex:1 1 0;max-width:190px;min-height:46px;padding:4px 8px;line-height:1.15}
+#bar p{font-weight:700;text-align:center}
+#icons{display:flex;gap:8px;align-self:center}
+#icons button,.ic{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;padding:6px 10px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#probe{position:absolute;visibility:hidden;height:100vh;height:100svh;width:0}
+#sheet{width:min(820px,calc(100vw - 20px));max-width:none;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:0;border:2px solid var(--line);border-radius:10px;background:var(--deep);color:var(--ink);overflow:hidden}
+#sheet[open]{display:flex;flex-direction:column}
+#sheet::backdrop{background:rgba(10,10,6,.65)}
+#sheet .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-bottom:1px solid var(--line)}
+#sheet .top h2{font-size:27px}
+#sb{padding:16px 18px 22px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px}
+#sb>*{flex:none}
+.sl{display:none}
 #stage{position:absolute;left:0;top:18%;width:100%;border-block:3px solid var(--gold);cursor:pointer;box-shadow:0 0 0 100vmax rgba(0,0,0,0),0 8px 40px rgba(0,0,0,.7)}
 #stage[hidden]{display:none}
 #side{display:flex;flex-direction:column;gap:12px}
@@ -36,7 +52,7 @@ main{display:grid;grid-template-columns:auto minmax(290px,1fr);gap:18px;align-it
 #panel h2{font-size:30px}
 .soft{color:var(--soft)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.who{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}
+.who{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center}
 .who canvas{width:84px;height:84px;background:#7c7348;border-radius:6px}
 .st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .st div{background:var(--az);border-radius:5px;padding:5px 8px;font-size:14px;color:var(--soft)}
@@ -50,7 +66,15 @@ ul{margin:0;padding-left:1.1em}
 .band h2{font-size:38px;margin-bottom:16px}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px}
 .rules h3,.cast h3{font-size:23px}
-.band.b2{background:#51201b;color:#fff}
+.rules{align-items:start}
+.band .vs{margin-top:34px}
+.vs h3{font-size:28px;margin-bottom:6px}
+.vs .row{margin:12px 0}
+.tbl{overflow-x:auto}
+.vs table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.vs th,.vs td{padding:9px 10px;text-align:left;border-top:1px solid rgba(255,255,255,.18);font-size:15px}
+.vs td b{font-size:18px}
+.vs td.up{background:rgba(143,208,92,.2)}.vs td.dn{background:rgba(239,90,69,.22)}
 .cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px 28px}
 .cast>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
 .cast canvas{width:64px;height:64px;background:#7c7348;border-radius:6px}
@@ -58,14 +82,31 @@ ul{margin:0;padding-left:1.1em}
 .cast .f{color:#ffe0a3}
 footer{padding:22px 0 30px;color:var(--soft);font-size:15px}
 @media(min-width:1001px){#side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
-@media(max-width:1000px){#score{justify-content:space-between;gap:8px;font-size:14px}main{grid-template-columns:minmax(0,1fr)}#board{margin:auto}#panel{min-height:0}header h1{font-size:30px}#score{margin-left:0;width:100%}}
+@media(max-width:1000px){
+ main{grid-template-columns:minmax(0,1fr);gap:0;position:relative}
+ header{padding:6px 0;gap:4px 12px;align-items:center}
+ header h1{font-size:28px}header p{display:none}
+ #icons{margin-left:auto;order:1}#icons span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #score{order:2;margin:0;width:100%;justify-content:space-between;gap:8px;font-size:14px;line-height:1.3}
+ #field{margin:0 -16px;border-radius:0}
+ #panel{min-height:0;padding:12px 0;gap:10px;background:none;border-radius:0}
+ #panel h2{font-size:24px}
+ .who{grid-template-columns:56px minmax(0,1fr) auto}.who canvas{width:56px;height:56px}
+ .st div{padding:3px 8px;font-size:13px}.st b{font-size:17px}
+ .odds div{padding:6px 10px;font-size:15px;line-height:1.35}.odds b{font-size:21px}
+ #tools{display:none}
+ #log{position:absolute;top:8px;left:0;right:0;min-height:0;padding:7px 12px;border-radius:6px;background:rgba(24,25,20,.88);color:var(--ink);pointer-events:none;transition:opacity .4s}
+ #log:empty,#log.gone{opacity:0}
+}
+@media(min-width:1001px){#menu{display:none!important}}
+@media(max-width:640px){.lg{display:none}.sl{display:inline}.vs th,.vs td{padding:8px 5px;font-size:13.5px}#sb{padding:14px 14px 20px}}
 </style>
 </head>
 <body>
 <div class="w" id="game">
-<header><h1>We Few</h1><p>Agincourt, 25 October 1415</p><div id="score"></div></header>
+<header><h1>We Few</h1><p>Agincourt, 25 October 1415</p><div id="score"></div><div id="icons"><button id="zoom" data-a="zoom"></button><button data-a="rules"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg><span>How the field works</span></button><button id="menu" data-a="menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button></div></header>
 <main>
-  <div id="field"><canvas id="board" tabindex="0" role="application" aria-label="Battlefield grid. Arrow keys move the cursor, Enter selects, Escape cancels."></canvas><canvas id="stage" hidden aria-hidden="true"></canvas></div>
+  <div id="field"><canvas id="board" tabindex="0" role="application" aria-label="Battlefield grid. Arrow keys move the cursor, Enter selects, Escape cancels."></canvas><canvas id="stage" hidden aria-hidden="true"></canvas><div id="bar"></div></div>
   <div id="side">
     <div id="panel"></div>
     <div class="row" id="tools"></div>
@@ -73,15 +114,16 @@ footer{padding:22px 0 30px;color:var(--soft);font-size:15px}
   </div>
 </main>
 </div>
-<section class="band"><div class="w"><h2>What decides this field</h2><div class="rules" id="rules"></div></div></section>
-<section class="band b2"><div class="w"><h2>The people, and what became of them</h2><div class="cast" id="cast"></div></div></section>
-<div class="w"><footer>Historical fiction. The named lords were at the battle, though a dozen figures stand in for thousands and their places are simplified. Characters marked “invented” stand for ordinary soldiers whose names we mostly don’t have. Chroniclers disagree about numbers and several details.</footer></div>
+<section class="band"><div class="w"><h2>What decides this field</h2><div class="rules" id="rules"></div><div class="vs"></div></div></section>
+<dialog id="sheet" aria-labelledby="st"><div class="top"><h2 id="st"></h2><button class="ic" data-a="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div id="sb"></div></dialog>
+<div id="probe"></div>
+<div class="w"><footer>Historical fiction. The named lords were at the battle, though a dozen figures stand in for thousands and their places are simplified. Characters marked “Invented” stand for ordinary soldiers whose names we mostly don’t have. Chroniclers disagree about numbers and several details.</footer></div>
 
 <script>
 /*ENGINE*/
 const W=12,H=13,LAST=10;
 const MAP0=["............","w..........w","w..........w","w..mmmmmm..w","wwmmmmmmmmww","wwmmmmmmmmww","wwwmmmmmmwww","wwwmmmmmmwww","wwss.mm.ssww","ww........ww","w..........w","w..........w","....cccc...."];
-const TER={'.':['Open ground','No effect.'],m:['Ploughed mud','Armoured foot and horses wade: slow, clumsy, and easily struck twice.'],w:['Woods','+20 dodge. Horses cannot enter.'],s:['Stakes','+15 dodge. Horses cannot enter, and a charge into them wounds the rider.'],c:['Camp','Heals 3 at the start of your turn.']};
+const TER={'.':['Open ground','No effect.'],m:['Ploughed mud','Armoured foot and horses wade: slow, clumsy, and easily struck twice.'],w:['Woods','+20 dodge, and arrows from 3 tiles away rarely get through. No help to archers or crossbowmen. Horses cannot enter.'],s:['Stakes','+15 dodge. Horses cannot enter, and a charge into them wounds the rider.'],c:['Camp','Heals 3 at the start of your turn.']};
 const CLS={
  foot:{n:'Man-at-arms',hp:24,pow:13,def:8,hit:85,avo:5,spd:6,mov:4,r:[1,1]},
  bow:{n:'Longbowman',hp:17,pow:12,mel:10,def:3,hit:85,avo:15,spd:8,mov:4,r:[1,3]},
@@ -117,7 +159,8 @@ const LATE=['bra','Anthony of Brabant','F','foot',5,0,{def:5,mov:5,spd:8,pow:14}
 const TOUGH={E:3,F:6};
 const mk=d=>{const c=CLS[d[3]],hp=(d[6].hp||c.hp)+TOUGH[d[2]];return{id:d[0],name:d[1],side:d[2],cls:d[3],x:d[4],y:d[5],...c,...d[6],hp,mhp:hp,trait:d[7],tt:d[8],arms:d[9],stakes:d[3]==='bow'?1:0,acted:false,stood:true}};
 const META={};[...DATA,LATE].forEach(d=>META[d[0]]={name:d[1],side:d[2],cls:d[3],arms:d[9],bio:d[10],fate:d[11],inv:d[12]});
-const newGame=player=>({player,turn:1,side:'E',phase:'deploy',units:DATA.map(mk),map:MAP0.map(r=>r.split('')),won:null,dead:[]});
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const newGame=player=>({player,turn:1,side:'E',phase:'deploy',units:DATA.map(mk),map:MAP0.map(r=>r.split('')),won:null,dead:[],plan:{E:pickOne(['hold','guard','sally']),F:pickOne(['rush','woods','mass'])}});
 const live=(S,s)=>S.units.filter(u=>u.hp>0&&(!s||u.side===s));
 const at=(S,x,y)=>S.units.find(u=>u.hp>0&&u.x===x&&u.y===y);
 const D4=[[0,-1],[1,0],[0,1],[-1,0]],inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H,K=(x,y)=>y*W+x,dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -151,7 +194,7 @@ function side(S,a,p,d,q,charge){
   const dl=live(S,d.side).filter(u=>u!==d);
   if(d.trait==='steady'&&d.stood)def+=3;
   if((d.trait==='bro'&&dl.some(u=>u.id==='henry'&&dist(u,q)===1))||(d.id==='henry'&&dl.some(u=>u.trait==='bro'&&dist(u,q)===1)))def+=2;
-  let av=d.avo;const t=S.map[q.y][q.x];if(t==='w')av+=20;if(t==='s')av+=15;
+  let av=d.avo;const t=S.map[q.y][q.x],shooter=d.cls==='bow'||d.cls==='xbow';if(t==='w'&&!shooter){av+=20;if(gap>2){av+=40;notes.push('Trees block long shots −40 hit')}}if(t==='s')av+=15;
   if(bogged(S,d,q)){av-=10}
   return{dmg:Math.max(1,pow-def),hit:Math.max(10,Math.min(100,hit-av)),notes,spd:a.spd-(bogged(S,a,p)?4:0)}}
 function forecast(S,a,d,p={x:a.x,y:a.y},steps=0){
@@ -178,9 +221,9 @@ function endSide(S){
   if(S.side==='F'&&S.turn===4){const u=mk(LATE);for(const x of[5,6,4,7,3,8])if(!at(S,x,0)){u.x=x;S.units.push(u);late=u;break}}
   for(const u of live(S,S.side)){u.acted=false;if(S.map[u.y][u.x]==='c')u.hp=Math.min(u.mhp,u.hp+3)}
   return late}
-function field(S,u,targets){ // walking cost from every tile to the nearest target
+function field(S,u,targets,dry){ // walking cost from every tile to the nearest target
   const d=new Map(),q=targets.map(t=>({x:t.x,y:t.y,c:0}));q.forEach(o=>d.set(K(o.x,o.y),0));
-  while(q.length){q.sort((a,b)=>a.c-b.c);const o=q.shift();for(const[dx,dy]of D4){const x=o.x+dx,y=o.y+dy;if(!inb(x,y))continue;const c=o.c+(o.c===0?1:cost(u,S.map[o.y][o.x]));if(c>90)continue;const k=K(x,y);if(d.has(k)&&d.get(k)<=c)continue;d.set(k,c);q.push({x,y,c})}}
+  while(q.length){q.sort((a,b)=>a.c-b.c);const o=q.shift();for(const[dx,dy]of D4){const x=o.x+dx,y=o.y+dy;if(!inb(x,y))continue;const c=o.c+(o.c===0?1:dry&&S.map[o.y][o.x]==='m'?5:cost(u,S.map[o.y][o.x]));if(c>90)continue;const k=K(x,y);if(d.has(k)&&d.get(k)<=c)continue;d.set(k,c);q.push({x,y,c})}}
   return d}
 function value(S,u,t,o){const f=forecast(S,u,t,o,o.n),A=f.a,B=f.b,ex=A.dmg*A.n*A.hit/100,ba=B.dmg*B.n*B.hit/100+f.spike;
   let v=ex+(A.dmg>=t.hp?14*A.hit/100:A.dmg*A.n>=t.hp?8*A.hit/100:0)-.6*ba-(ba>=u.hp?10:0);
@@ -188,16 +231,38 @@ function value(S,u,t,o){const f=forecast(S,u,t,o,o.n),A=f.a,B=f.b,ex=A.dmg*A.n*A
   const g=S.map[o.y][o.x];if(g==='s'||g==='w')v+=2;if(bogged(S,u,o))v-=2;
   if(u.r[1]>1)v-=1.5*live(S).filter(e=>e.side!==u.side&&dist(e,o)===1).length;
   return v}
+// Each army fights to one of three plans. Players are only told what a scout could see, never how to beat it.
+const PLANS={
+ rush:{s:'F',sign:'The French horsemen are already moving.'},
+ woods:{s:'F',sign:'Men are slipping in among the trees. The French horsemen sit still.'},
+ mass:{s:'F',sign:'The French are gathering at the edge of the mud, shoulder to shoulder.'},
+ hold:{s:'E',sign:'The English stand fast. Nobody is leaving his place.'},
+ guard:{s:'E',sign:'Some of the English men-at-arms keep glancing at the trees.'},
+ sally:{s:'E',sign:'The English archers have mallets in hand, and they’re watching the mud.'}};
+const inWood=(S,u)=>S.map[u.y][u.x]==='w';
+const engaged=S=>S.turn>=5||live(S,'F').some(u=>u.cls==='foot'&&live(S,'E').some(e=>dist(e,u)<=1));
 function think(S,u){
-  const R=[...reach(S,u).values()].filter(o=>o.stop),foe=live(S).filter(e=>e.side!==u.side),hold=u.side==='E';
+  const plan=(S.plan||{})[u.side]||(u.side==='E'?'hold':'rush'),R=[...reach(S,u).values()].filter(o=>o.stop),foe=live(S).filter(e=>e.side!==u.side),hold=u.side==='E';
   const here=R.find(o=>o.n===0);
   if(u.cls==='heal'){let b=null;for(const a of live(S,u.side))if(a!==u&&a.mhp-a.hp>=5)for(const o of R)if(dist(a,o)===1){const v=a.mhp-a.hp+(a.id==='henry'?5:0)-4*foe.filter(e=>dist(e,o)<=1).length;if(!b||v>b.v)b={v,o,heal:a}}
     if(b)return b;const h=S.units.find(a=>a.id==='henry');return{o:R.filter(o=>!foe.some(e=>dist(e,o)<=2)).sort((a,b)=>Math.abs(dist(h,a)-2)-Math.abs(dist(h,b)-2)||a.n-b.n)[0]||here}}
+  const wait=!hold&&(plan==='woods'?u.cls!=='foot'&&!engaged(S):plan==='mass'&&S.turn<3);
   let b=null;
-  for(const o of R){if(hold&&o.y<7)continue;for(const t of foe)if(inR(u,dist(o,t))){const v=value(S,u,t,o)-(hold&&u.cls==='foot'?Math.max(0,9-o.y)*1.5:0)-o.n*.05;if(!b||v>b.v)b={v,o,t}}}
-  if(b&&b.v>(hold?0:-3))return b;
-  if(hold){if(u.cls==='foot'&&u.hp<u.mhp*.4)return{o:R.slice().sort((a,b)=>b.y-a.y||a.n-b.n)[0]};return{o:here}}
-  const d=field(S,u,foe);return{o:R.sort((a,b)=>(d.get(K(a.x,a.y))??999)-(d.get(K(b.x,b.y))??999)||a.c-b.c)[0]}}
+  for(const o of R){if(wait&&o.y>3)continue;
+    for(const t of foe)if(inR(u,dist(o,t))){
+      const out=hold&&o.y<7;if(out&&!(plan==='sally'&&o.y>=5&&u.id!=='henry'&&bogged(S,t,t)))continue;
+      let v=value(S,u,t,o)-o.n*.05;
+      if(plan==='rush'&&u.cls==='horse'){if(S.map[t.y][t.x]==='s')v-=6;else if(t.cls!=='foot')v+=5}if(hold&&u.cls==='foot'&&!(plan==='sally'&&bogged(S,t,t)))v-=Math.max(0,9-o.y)*1.5;
+      if(plan==='woods'&&u.cls==='foot'&&S.map[o.y][o.x]==='m')v-=3;
+      if(!b||v>b.v)b={v,o,t}}}
+  if(b&&b.v>(hold?0:plan==='rush'?-3:-2))return b;
+  if(wait)return{o:R.filter(o=>o.y<=3&&(plan==='mass'||S.map[o.y][o.x]!=='m')).sort((a,b)=>b.y-a.y||a.n-b.n)[0]||here};
+  if(hold){if(u.cls==='foot'&&u.hp<u.mhp*.4)return{o:R.slice().sort((a,b)=>b.y-a.y||a.n-b.n)[0]};
+    if(plan==='guard'&&u.cls==='foot'&&u.id!=='henry'&&u.id!=='glos'){
+      const left=u.x<6,th=foe.filter(e=>e.cls==='foot'&&e.y>=3&&(left?e.x<=3:e.x>=8)&&(inWood(S,e)||S.map[e.y][e.x]!=='m'));
+      if(th.length){const t=th.sort((a,b)=>b.y-a.y)[0],g={x:left?3:8,y:Math.min(10,Math.max(9,t.y+1))};return{o:R.filter(o=>o.y>=8).sort((a,b)=>dist(a,g)-dist(b,g)||a.n-b.n)[0]||here}}}
+    return{o:here}}
+  const d=field(S,u,foe,plan==='woods'&&u.cls==='foot');return{o:R.sort((a,b)=>(d.get(K(a.x,a.y))??999)-(d.get(K(b.x,b.y))??999)||a.c-b.c)[0]}}
 const order=(S,s)=>{const r={horse:0,bow:1,xbow:1,foot:2,heal:3},f=live(S).filter(e=>e.side!==s);return live(S,s).sort((a,b)=>r[a.cls]-r[b.cls]||Math.min(...f.map(e=>dist(e,a)))-Math.min(...f.map(e=>dist(e,b))))};
 function place(u,o){u.stood=o.n===0;u.x=o.x;u.y=o.y;u.acted=true}
 function simulate(){const S=newGame('E');S.phase='play';while(!S.won){for(const u of order(S,S.side)){if(!u.hp||S.won)continue;const t=think(S,u);place(u,t.o);if(t.heal)t.heal.hp=Math.min(t.heal.mhp,t.heal.hp+10);else if(t.t)fight(S,u,t.t,t.o.n)}endSide(S)}return S}
@@ -208,7 +273,7 @@ function simulate(){const S=newGame('E');S.phase='play';while(!S.won){for(const 
 const $=i=>document.getElementById(i),cv=$('board'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SN={E:'English',F:'French'},SC={E:'#c8392c',F:'#3f7bd9'},KEY='we-few-1';
-let S=newGame('E'),T=48,ui={},busy=false,danger=false,terr=false,vis={},floats=[],cur=null,ground=null;
+let lastPick='',S=newGame('E'),T=48,ui={},busy=false,danger=false,terr=false,vis={},floats=[],cur=null,ground=null;
 /* ---------- drawing ---------- */
 const P=(c,pts,f)=>{c.fillStyle=f;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill()};
 const E=(c,x,y,a,b,f,r=0)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,7);c.fill()};
@@ -235,11 +300,11 @@ henry:{k:122,f:[[0,323,464,143,461],[327,276,527,142,525],[607,443,449,165,448]]
 will:{k:122,f:[[0,284,468,109,467],[288,325,567,114,566],[617,302,567,117,566]],s:[135,215,53,209]},
 sav:{k:128,f:[[0,368,616,194,613],[372,389,609,208,611],[765,491,400,231,406]],s:[172,280,90,273]},
 blue:{k:128,f:[[0,368,616,194,613],[372,389,609,208,611],[765,491,400,231,406]],s:[172,280,90,273]}},STRIP={},FACE={};
-const load=(k,src,box)=>{const i=new Image();i.onload=()=>{box[k]=i;if(ground)draw();if(box!==SMALL)document.querySelectorAll('#panel,#cast').forEach(faces)};i.src='art/'+src};
+const load=(k,src,box)=>{const i=new Image();i.onload=()=>{box[k]=i;if(ground)draw();if(box!==SMALL)document.querySelectorAll('#panel,#sb').forEach(faces)};i.src='art/'+src};
 for(const k in POSE){load(k,k+'-a.webp',STRIP);load(k,k+'-b.png',SMALL);load(k,k+'-p.png',FACE)}
 const ready=k=>POSE[k]?STRIP[k]&&SMALL[k]&&FACE[k]:PIC[k],posed=u=>!!POSE[artOf(u)];
 const artOf=u=>{const k=ART[u.id]||POSE[u.id]?u.id:STAND[u.side+'_'+u.cls];return k&&ready(k)?k:null};
-for(const k in ART){const i=new Image();i.onload=()=>{PIC[k]=i;if(ground)draw();document.querySelectorAll('#panel,#cast').forEach(faces)};i.src='art/'+k+'.png';const j=new Image();j.onload=()=>{SMALL[k]=j;if(ground)draw()};j.src='art/'+k+'-s.png'}
+for(const k in ART){const i=new Image();i.onload=()=>{PIC[k]=i;if(ground)draw();document.querySelectorAll('#panel,#sb').forEach(faces)};i.src='art/'+k+'.png';const j=new Image();j.onload=()=>{SMALL[k]=j;if(ground)draw()};j.src='art/'+k+'-s.png'}
 function figure(c,x,y,s,u,big,pose=0){const k=artOf(u);if(k&&POSE[k]){const P=POSE[k],g=y+46*s;c.imageSmoothingQuality='high';
   if(big){const[sx,w,h,ax,ay]=P.f[pose],z=P.k*s/460;c.drawImage(STRIP[k],sx,0,w,h,x-ax*z,g-ay*z,w*z,h*z)}
   else{const[w,h,ax,ay]=P.s,z=(u.cls==='horse'?124:P.k)*s/200;E(c,x,y+42*s,(u.cls==='horse'?36:24)*s,6*s,'rgba(20,14,6,.45)');c.drawImage(SMALL[k],x-ax*z,g-ay*z,w*z,h*z)}
@@ -262,16 +327,31 @@ if(k){const[w,h,f]=ART[k],z=122*s/h;if(!big)E(c,x,y+42*s,24*s,6*s,'rgba(20,14,6,
 const rn=(x,y,i)=>{const v=Math.sin(x*127.1+y*311.7+i*74.7)*43758.5;return v-Math.floor(v)};
 const art=new Image();art.onload=()=>{if(ground){paint();draw()}};art.src='art/map.jpg';
 const TINT={m:'rgba(150,80,30,.5)',w:'rgba(20,70,35,.6)',c:'rgba(235,225,195,.4)',s:'rgba(230,180,90,.4)'};
-function paint(){ground=document.createElement('canvas');const r=devicePixelRatio||1;ground.width=W*T*r;ground.height=H*T*r;const c=ground.getContext('2d'),ok=art.complete&&art.naturalWidth;c.scale(r*T/48,r*T/48);const t=48;
+function paint(){ground=document.createElement('canvas');ground.width=W*128;ground.height=H*128;const c=ground.getContext('2d'),ok=art.complete&&art.naturalWidth;c.scale(128/48,128/48);const t=48;
   c.fillStyle='#7c7348';c.fillRect(0,0,W*t,H*t);c.imageSmoothingQuality='high';if(ok)c.drawImage(art,0,0,W*t,H*t);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const m=S.map[y][x],X=x*t,Y=y*t;
     if((terr||!ok)&&TINT[m]){c.fillStyle=TINT[m];c.fillRect(X,Y,t,t)}
     if(m==='s')for(let i=0;i<4;i++){const a=X+5+i*11;L(c,[[a+4,Y+44],[a+17,Y+39]],'rgba(15,12,6,.4)',4);L(c,[[a,Y+43],[a+6,Y+15]],'#3f2c1b',5.5);L(c,[[a-1,Y+42],[a+5,Y+15]],'#6d5138',2);P(c,[[a+3,Y+17],[a+9,Y+4],[a+9,Y+18]],'#b99b6c')}}
   c.lineWidth=1;c.strokeStyle='rgba(20,18,10,.28)';c.beginPath();for(let i=0;i<=W;i++){c.moveTo(i*t,0);c.lineTo(i*t,H*t)}for(let i=0;i<=H;i++){c.moveTo(0,i*t);c.lineTo(W*t,i*t)}c.stroke()}
-let big=false;try{big=localStorage.getItem('we-few-big')==='1'}catch{}
-function size(){const vw=document.documentElement.clientWidth,narrow=vw<=1000,w=vw-32,room=(w-328)/W,fit=(innerHeight-84)/H;
-  const t=narrow?Math.min(w/W,big?84:Math.max(54,fit)):Math.min(room,big?100:Math.max(54,fit));T=Math.floor(t);$('game').style.maxWidth=narrow?'':W*T+50+Math.min(480,Math.max(310,w-18-W*T))+'px';const r=devicePixelRatio||1;cv.width=W*T*r;cv.height=H*T*r;cv.style.width=W*T+'px';cv.style.height=H*T+'px';paint();draw()}
-function draw(){const r=devicePixelRatio||1;g.setTransform(1,0,0,1,0,0);g.drawImage(ground,0,0);g.setTransform(r,0,0,r,0,0);
+/* camera: the canvas is a window onto the field. T is the size of a tile, FIT shows everything. */
+const PB=60,cam={x:0,y:0};let VW=0,VH=0,FIT=48,CLOSE=60,slim=null;
+const whole=()=>T<FIT*1.08,tiny=()=>whole()&&T<40;
+function clampCam(){const w=W*T,top=T*.3,h=H*T,v=VH-PB;cam.x=w<=VW?(w-VW)/2:Math.max(0,Math.min(w-VW,cam.x));cam.y=h+top<=v+1?(h-top-v)/2:Math.max(-top,Math.min(h-v,cam.y))}
+function zoomAt(t,px,py){const wx=(cam.x+px)/T,wy=(cam.y+py)/T;T=Math.max(FIT,Math.min(Math.max(96,FIT*2),t));cam.x=wx*T-px;cam.y=wy*T-py;clampCam()}
+function centre(x,y){cam.x=(x+.5)*T-VW/2;cam.y=(y+.5)*T-(VH-PB)/2;clampCam()}
+async function zoomTo(t,x,y){const t0=T,x0=(cam.x+VW/2)/T-.5,y0=(cam.y+(VH-PB)/2)/T-.5;await tween(220,k=>{T=t0+(t-t0)*k;centre(x0+(x-x0)*k,y0+(y-y0)*k)});zoomLabel();bar()}
+/* slide the window just enough to show these tiles; the last one matters most */
+async function show(...pts){const a={...cam},m=T*.7,v=VH-PB;for(const o of pts){cam.x=Math.min(o.x*T-m,Math.max((o.x+1)*T+m-VW,cam.x));cam.y=Math.min(o.y*T-m,Math.max((o.y+1)*T+m-v,cam.y))}clampCam();const b={...cam};Object.assign(cam,a);
+  if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<2)return;await tween(240,k=>{const e=k*(2-k);cam.x=a.x+(b.x-a.x)*e;cam.y=a.y+(b.y-a.y)*e})}
+const leader=()=>S.units.find(u=>u.id===(S.player==='E'?'henry':'alb'));
+function zoomLabel(){const z=whole();$('zoom').innerHTML=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${z?'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}</svg><span>${z?'Closer look':'Whole field'}</span>`}
+function size(){const vw=document.documentElement.clientWidth,vh=$('probe').offsetHeight||innerHeight,narrow=vw<=1000,first=slim!==narrow,was=whole(),mx=(cam.x+VW/2)/T-.5,my=(cam.y+(VH-PB)/2)/T-.5;slim=narrow;
+  if(narrow){VW=vw;VH=Math.round(Math.min(Math.max(290,vh-84-(vh<520?0:190)),(H+.3)*84+PB));FIT=Math.min(VW/W,(VH-PB)/(H+.3));CLOSE=Math.max(50,Math.min(72,VW/6.5))}
+  else{FIT=Math.floor(Math.min((vw-32-328)/W,Math.max(48,(vh-90-PB)/(H+.3))));VW=W*FIT;VH=Math.ceil((H+.3)*FIT)+PB;CLOSE=FIT*1.7}
+  $('game').style.maxWidth=narrow?'':VW+50+Math.min(480,Math.max(310,vw-50-VW))+'px';
+  if(first){T=FIT<44?CLOSE:FIT;const l=leader();centre(l.x,l.y)}else{T=was?FIT:Math.max(FIT,Math.min(T,Math.max(96,FIT*2)));centre(mx,my)}
+  const r=devicePixelRatio||1;cv.width=VW*r;cv.height=VH*r;cv.style.width=VW+'px';cv.style.height=VH+'px';if(!ground)paint();zoomLabel();draw()}
+function draw(){const r=devicePixelRatio||1;g.setTransform(r,0,0,r,0,0);g.fillStyle='#1f211b';g.fillRect(0,0,VW,VH);g.setTransform(r,0,0,r,-cam.x*r,-cam.y*r);g.drawImage(ground,0,0,W*T,H*T);
   const box=(x,y,f,s)=>{g.fillStyle=f;g.fillRect(x*T+1,y*T+1,T-2,T-2);if(s){g.strokeStyle=s;g.lineWidth=2;g.strokeRect(x*T+2,y*T+2,T-4,T-4)}};
   if(S.phase==='deploy'){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(zone(x,y))box(x,y,'rgba(255,255,255,.2)')}
   if(danger)for(const k of ui.dz||[])box(k%W,Math.floor(k/W),'rgba(226,58,46,.3)');
@@ -285,11 +365,11 @@ function draw(){const r=devicePixelRatio||1;g.setTransform(1,0,0,1,0,0);g.drawIm
   if(cur){g.strokeStyle='#fff';g.lineWidth=3;g.setLineDash([6,4]);g.strokeRect(cur.x*T+3,cur.y*T+3,T-6,T-6);g.setLineDash([])}
   if(ui.shot){const p=ui.shot;L(g,[[p.x-p.dx*.35,p.y-p.dy*.35],[p.x,p.y]],'#2b190d',3)}
   for(const f of floats){g.font=`700 ${Math.round(T*.42)}px Cabin,sans-serif`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#1a1410';g.strokeText(f.t,f.x*T+T/2,f.y*T+T*.3-f.k*T*.5);g.fillStyle=f.c;g.fillText(f.t,f.x*T+T/2,f.y*T+T*.3-f.k*T*.5)}}
-const tween=(ms,fn)=>new Promise(ok=>{if(calm||document.hidden||!ms){fn(1);draw();return setTimeout(ok,calm?60:0)}const t0=performance.now();const end=setTimeout(()=>{fn(1);done=true;ok()},ms+400);let done=false;const f=t=>{if(done)return;const k=Math.min(1,Math.max(0,(t-t0)/ms));fn(k);draw();if(k<1)requestAnimationFrame(f);else{done=true;clearTimeout(end);ok()}};requestAnimationFrame(f)});
+const tween=(ms,fn)=>new Promise(ok=>{if(calm||document.hidden||!ms){fn(1);draw();return setTimeout(ok,calm?60:0)}const t0=performance.now();const end=setTimeout(()=>{fn(1);draw();done=true;ok()},ms+400);let done=false;const f=t=>{if(done)return;const k=Math.min(1,Math.max(0,(t-t0)/ms));fn(k);draw();if(k<1)requestAnimationFrame(f);else{done=true;clearTimeout(end);ok()}};requestAnimationFrame(f)});
 const wait=ms=>new Promise(r=>setTimeout(r,calm?ms/3:ms));
-async function walk(u,o){const p=[];for(let n=o;n;n=n.p)p.unshift(n);for(let i=1;i<p.length;i++)await tween(75,k=>{vis[u.id]={x:p[i-1].x+(p[i].x-p[i-1].x)*k,y:p[i-1].y+(p[i].y-p[i-1].y)*k}});delete vis[u.id];u.x=o.x;u.y=o.y;draw()}
+async function walk(u,o){await show(u,o);const p=[];for(let n=o;n;n=n.p)p.unshift(n);for(let i=1;i<p.length;i++)await tween(75,k=>{vis[u.id]={x:p[i-1].x+(p[i].x-p[i-1].x)*k,y:p[i-1].y+(p[i].y-p[i-1].y)*k}});delete vis[u.id];u.x=o.x;u.y=o.y;draw()}
 async function float(x,y,t,c){const f={x,y,t,c,k:0};floats.push(f);await tween(420,k=>f.k=k);floats.splice(floats.indexOf(f),1);draw()}
-async function battle(a,d,steps){const f=forecast(S,a,d,undefined,steps),before={[a.id]:a.hp,[d.id]:d.hp},ev=fight(S,a,d,steps),end={[a.id]:a.hp,[d.id]:d.hp};a.hp=before[a.id];d.hp=before[d.id];
+async function battle(a,d,steps){await show(a,d);const f=forecast(S,a,d,undefined,steps),before={[a.id]:a.hp,[d.id]:d.hp},ev=fight(S,a,d,steps),end={[a.id]:a.hp,[d.id]:d.hp};a.hp=before[a.id];d.hp=before[d.id];
   const by=i=>i===a.id?a:d;let tx=[];
   const close=!calm&&!document.hidden&&(scenes==='all'||scenes==='mine'&&a.side===S.player);if(close)await scene(a,d,ev,f);
   for(const e of ev){const t=by(e.to);if(e.by&&!close){const s=by(e.by),dx=t.x-s.x,dy=t.y-s.y;if(Math.abs(dx)+Math.abs(dy)>1){await tween(220,k=>{ui.shot={x:(s.x+.5+dx*k)*T,y:(s.y+.5+dy*k)*T,dx:dx*T/3,dy:dy*T/3}});ui.shot=null}else{await tween(150,k=>{const z=Math.sin(k*Math.PI)*.4;vis[s.id]={x:s.x+dx*z,y:s.y+dy*z}});delete vis[s.id]}}
@@ -309,8 +389,8 @@ function backdrop(w,h,tl,tr){const b=document.createElement('canvas');b.width=w;
     if(t==='s')for(let j=0;j<5;j++){const x=w*(i?.94:.06)+(i?-1:1)*j*w*.035,d=i?-1:1;L(c,[[x,h*.8],[x+d*w*.05,h*.52]],'#3f2c1b',w*.016);P(c,[[x+d*w*.04,h*.55],[x+d*w*.068,h*.43],[x+d*w*.06,h*.55]],'#c9ab78')}});
   return b}
 async function scene(a,d,ev,f){
-  const r=devicePixelRatio||1,w=W*T,h=Math.round(Math.min(w*.62,innerHeight*.85)),lf=a.side==='E'?a:d,rt=lf===a?d:a,far=dist(a,d)>1,fx=[],hero=h*.44;
-  stage.width=w*r;stage.height=h*r;stage.style.height=h+'px';stage.style.top=Math.max(0,Math.min(H*T-h,(innerHeight-h)/2-cv.getBoundingClientRect().top))+'px';stage.hidden=false;skip=false;
+  const r=devicePixelRatio||1,w=VW,h=Math.round(Math.min(w*(w<520?.72:.62),VH-PB-6)),lf=a.side==='E'?a:d,rt=lf===a?d:a,far=dist(a,d)>1,fx=[],hero=h*.44;
+  stage.width=w*r;stage.height=h*r;stage.style.height=h+'px';stage.style.top=Math.max(0,Math.min(VH-PB-h-6,(innerHeight-h)/2-cv.getBoundingClientRect().top))+'px';stage.hidden=false;skip=false;$('bar').innerHTML='<p>Tap the fight to skip it</p>';
   const ter=u=>S.map[u.y][u.x],bg=backdrop(w,h,ter(lf),ter(rt)),foot=h*.78,o={};
   for(const[u,x,dir]of[[lf,far?.2:.3,1],[rt,far?.8:.7,-1]])o[u.id]={u,x,hx:x,y:0,dir,rot:0,pose:0,sq:1,fl:0,al:1,hp:u.hp,show:u.hp,F:u===a?f.a:f.b};
   let open=0,shake=0,top=a.id,white=0;
@@ -353,45 +433,65 @@ async function scene(a,d,ev,f){
         if(swing&&ride){await go(330,k=>{m.x=mix(x1,x1+dir*1.15,k*k*.6+k*.4);m.y=-Math.abs(Math.sin(k*9))*.03});await go(360,k=>{m.x=mix(x0-dir*.5,x0,out(k));m.y=-Math.abs(Math.sin(k*8))*.02*(1-k)});m.y=0;m.pose=0}
         else{m.pose=0;await go(190,k=>{m.x=mix(x1,x0,out(k));m.rot=swing?0:dir*.2*(1-k)})}m.x=x0;m.rot=0}}
     if(!e.hp)await go(520,k=>{t.rot=-t.dir*1.35*k*k;t.y=.02*k;t.al=k<.55?1:Math.max(0,(1-k)/.45)})}
-  await go(260,()=>{});await go(170,k=>open=1-k);stage.hidden=true}
+  await go(260,()=>{});await go(170,k=>open=1-k);stage.hidden=true;$('bar').innerHTML=''}
 async function doHeal(h,t){const n=Math.min(10,t.mhp-t.hp);t.hp+=n;say(`${h.name} tends ${t.name}: +${n} health.`);await float(t.x,t.y,'+'+n,'#a8f08a')}
-const say=t=>$('log').textContent=t;
+let hush=0;const say=t=>{const l=$('log');l.textContent=t;l.classList.remove('gone');clearTimeout(hush);hush=setTimeout(()=>l.classList.add('gone'),4200)};
 /* ---------- panel ---------- */
 const mini=(u)=>`<canvas width="168" height="168" data-f="${u.id}"></canvas>`;
 function faces(root){root.querySelectorAll('canvas[data-f]').forEach(c=>{const m=META[c.dataset.f],x=c.getContext('2d');x.clearRect(0,0,168,168);const k=artOf({id:c.dataset.f,...m});if(k&&POSE[k]){x.imageSmoothingQuality='high';x.drawImage(FACE[k],0,0,168,168);if(k!==c.dataset.f&&m.arms)shield(x,30,134,1.6,m.arms);return}if(k){const[w,h,f]=ART[k],z=300/h;x.imageSmoothingQuality='high';x.drawImage(PIC[k],84-f*z,8,w*z,h*z);if(k!==c.dataset.f&&m.arms)shield(x,30,134,1.6,m.arms);return}figure(x,84,86,m.cls==='horse'?1.35:1.55,{id:c.dataset.f,...m})})}
-function card(u){const t=S.map[u.y][u.x];return`<div class="who">${mini(u)}<div><h2>${esc(u.name)}</h2><p class="soft">${u.n}, ${SN[u.side]}</p></div></div>
+function card(u){const t=S.map[u.y][u.x];return`<div class="who">${mini(u)}<div><h2>${esc(u.name)}</h2><p class="soft">${u.n}, ${SN[u.side]}</p></div><button class="ic" data-a="who" data-u="${u.id}" aria-label="The history of ${esc(u.name)}" title="History"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h11a2 2 0 0 1 2 2v1h-4M7 4a2 2 0 0 0-2 2v11M16 6v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1h9v1a2 2 0 0 0 2 2M8 9h5M8 13h5"/></svg></button></div>
  <div class="st"><div>Health<b>${Math.ceil(u.hp)}/${u.mhp}</b></div><div>Power<b>${u.pow}</b></div><div>Armour<b>${u.def}</b></div><div>Move<b>${u.mov}</b></div></div>
  <p><b>${esc(u.tt)}</b></p><p class="soft">${TER[t][0]}: ${TER[t][1]}</p>`}
-function panel(){const p=$('panel');let h='';const B=(id,t,c='')=>`<button id="${id}" class="${c}">${t}</button>`;
-  if(S.won){const w=S.won.s===S.player,f=S.units.filter(u=>u.hp<=0);h=`<h2>${w?'The day is yours':'The day is lost'}</h2><p>${S.won.why}</p><p class="soft">${S.won.s==='E'?'In 1415 it also ended this way: the English won against a much larger army.':'In 1415 it went the other way. The French advance stuck in the mud and the English won.'}</p>
-   <p>Fallen: ${lost(S,'E')} English, ${lost(S,'F')} French, in ${S.turn} turns.</p>${f.filter(u=>META[u.id].fate).length?`<ul>${f.filter(u=>META[u.id].fate).map(u=>`<li><b>${esc(u.name)}</b> fell here. In history: ${esc(META[u.id].fate)}</li>`).join('')}</ul>`:''}<div class="row">${B('again','Fight again','go')}${B('swap','Lead the '+SN[S.player==='E'?'F':'E'])}</div>`}
-  else if(S.phase==='deploy')h=`<h2>${S.player==='E'?'Hold the narrow ground':'Break the English line'}</h2><p>${S.player==='E'?'You are hungry, tired and outnumbered, with woods on both sides and a wet ploughed field in front. Make them come to you.':'You have the numbers and the horses. Between you and the king lie mud, stakes and longbows. Keep your men from bunching up.'}</p>
+const scouts=()=>{const k=S.plan&&S.plan[S.player==='E'?'F':'E'];return k&&(S.player==='F'||S.turn>1)?`<p><b>Scouts:</b> ${PLANS[k].sign}</p>`:''};
+const B=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const sides=()=>`<div class="row">${['E','F'].map(s=>`<button data-side="${s}" aria-pressed="${S.player===s}">Lead the ${SN[s]}</button>`).join('')}</div>`;
+function result(){const f=S.units.filter(u=>u.hp<=0&&META[u.id].fate);return`<p><b>${S.won.why}</b></p><p>Fallen: ${lost(S,'E')} English, ${lost(S,'F')} French, in ${S.turn} turn${S.turn>1?'s':''}.</p><p class="soft">${S.won.s==='E'?'In 1415 it also ended this way: the English won against a much larger army.':'In 1415 it went the other way. The French advance stuck in the mud and the English won.'} The enemy may not fight the same way next time.</p>
+  <div class="row">${B('again','Fight again','go')}${B('swap','Lead the '+SN[S.player==='E'?'F':'E'])}</div>${f.length?`<ul>${f.map(u=>`<li><b>${esc(u.name)}</b> fell here. In history: ${esc(META[u.id].fate)}</li>`).join('')}</ul>`:''}`}
+function panel(){const p=$('panel');let h='';
+  if(S.won)h=`<h2>${S.won.s===S.player?'The day is yours':'The day is lost'}</h2>`+result();
+  else if(S.phase==='deploy')h=`<h2>${S.player==='E'?'Hold the narrow ground':'Break the English line'}</h2>${sides()}<p>${ui.sel?`<b>${esc(ui.sel.name)}</b>: tap a pale tile, or another of your people to swap.`:'Tap two of your people to swap them, or move one to any pale tile.'}</p>
    <p class="soft">${S.player==='E'?'Win by felling 9 French captains, or by holding through turn 10. You lose if Henry falls or 7 of your people do.':'Win by felling Henry, or any 7 English, before turn 10 ends. You lose if 9 of yours fall. Brabant arrives on turn 4.'}</p>
-   <div class="row">${['E','F'].map(s=>`<button data-side="${s}" aria-pressed="${S.player===s}">Lead the ${SN[s]}</button>`).join('')}</div>
-   <p>${ui.sel?`<b>${esc(ui.sel.name)}</b>: tap a pale tile, or another of your people to swap.`:'Tap two of your people to swap them, or move one to any pale tile.'}</p><div class="row">${B('begin','Begin the battle','go')}</div>`;
-  else if(ui.target){const a=ui.sel,d=ui.target,f=forecast(S,a,d,undefined,ui.steps),z=(u,v,o)=>`<div style="--c:${SC[u.side]}"><p>${esc(u.name)}</p><b>${v.n?`${v.dmg}${v.n>1?' × 2':''}`:'No reply'}</b><p class="soft">${v.n?`${v.hit}% to hit`:'Out of reach'}</p><p class="soft">Health ${Math.ceil(u.hp)}</p>${v.n?`<p class="soft">${v.notes.join('. ')}</p>`:''}</div>`;
-    h=`<h2>Attack ${esc(d.name)}?</h2><div class="odds">${z(a,f.a)}${z(d,f.b)}</div><div class="row">${B('hit','Attack','go')}${B('undo','Go back')}</div>`}
-  else if(ui.sel){const u=ui.sel;h=card(u)+(ui.placing?'<p>Tap a gold tile to plant the stakes.</p>':ui.hit&&ui.hit.size?`<p>${u.cls==='heal'?'Tap an enemy to attack, or a hurt ally in gold to heal.':'Tap a red enemy to see the odds. If they’re already in reach, you attack from where you stand.'}</p>`:ui.spot?'<p>Tap a hurt ally in gold to heal.</p>':'')+`<div class="row">${ui.moved||1?B('wait','Wait here'):''}${u.stakes?B('stake','Plant stakes'):''}${B('undo',ui.moved?'Undo move':'Cancel')}</div>`}
-  else if(ui.look)h=card(ui.look)+`<p class="soft">${esc(META[ui.look.id].bio)}</p>`;
+   <p>${S.player==='E'?'You are hungry, tired and outnumbered, with woods on both sides and a wet ploughed field in front. Make them come to you.':'You have the numbers and the horses. Between you and the king lie mud, stakes and longbows. Keep your men from bunching up.'}</p>`;
+  else if(ui.target){const a=ui.sel,d=ui.target,f=forecast(S,a,d,undefined,ui.steps),z=(u,v)=>`<div style="--c:${SC[u.side]}"><p>${esc(u.name)}</p><b>${v.n?`${v.dmg}${v.n>1?' × 2':''}`:'No reply'}</b><p class="soft">${v.n?`${v.hit}% to hit`:'Out of reach'}</p><p class="soft">Health ${Math.ceil(u.hp)}</p>${v.n?`<p class="soft">${v.notes.join('. ')}</p>`:''}</div>`;
+    h=`<h2>Attack ${esc(d.name)}?</h2><div class="odds">${z(a,f.a)}${z(d,f.b)}</div>`}
+  else if(ui.sel){const u=ui.sel;h=(ui.placing?'<p>Tap a gold tile to plant the stakes.</p>':'')+card(u)+(ui.placing?'':ui.hit&&ui.hit.size?`<p>${u.cls==='heal'?'Tap an enemy to attack, or a hurt ally in gold to heal.':'Tap a red enemy to see the odds. If they’re already in reach, you attack from where you stand.'}</p>`:ui.spot?'<p>Tap a hurt ally in gold to heal.</p>':'')}
+  else if(ui.look)h=card(ui.look);
   else if(S.side!==S.player)h=`<h2>${SN[S.side]} turn</h2><p class="soft">Watch the field.</p>`;
-  else{const n=live(S,S.player).filter(u=>!u.acted).length;h=`<h2>Your turn</h2><p>${n?`${n} of your people can still act. Tap one to see where they can go.`:'Everyone has acted.'}</p><p class="soft">Tap an enemy to see who they are and how far they reach.</p>`}
-  p.innerHTML=h;faces(p);
-  const play=S.phase==='play'&&!S.won,mine=play&&S.side===S.player&&!busy;
-  $('tools').innerHTML=play?`<button id="end" class="${mine&&!live(S,S.player).some(u=>!u.acted)?'go':''}" ${mine?'':'disabled'}>End turn</button><button id="dz" aria-pressed="${danger}">Show danger</button><button id="tr" aria-pressed="${terr}">Show ground</button><button id="sc">Fight scenes: ${{all:'all',mine:'my turn',off:'off'}[scenes]}</button><button id="bg" aria-pressed="${big}">Bigger map</button><button id="again" ${busy?'disabled':''}>Restart</button>`:'';
+  else{const n=live(S,S.player).filter(u=>!u.acted).length;h=`<h2>Your turn</h2><p>${n?`${n} of your people can still act. Tap one to see where they can go.`:'Everyone has acted.'}</p>${scouts()}<p class="soft">Tap an enemy to see who they are and how far they reach.</p>`}
+  p.innerHTML=h;faces(p);$('tools').innerHTML=tools();bar();
   $('score').innerHTML=S.phase==='deploy'?'':`<span>Turn ${S.turn} of ${LAST}</span><span>English fallen ${lost(S,'E')} of 7</span><span>French fallen ${lost(S,'F')} of 9</span>`}
+const tools=()=>`<button data-a="tr" aria-pressed="${terr}">Show ground</button><button data-a="sc">Fight scenes: ${{all:'all',mine:'my turn',off:'off'}[scenes]}</button><button data-a="people">The people</button>${S.phase==='play'&&!S.won?`<button data-a="again" ${busy?'disabled':''}>Restart</button>`:''}`;
+/* the buttons on the map */
+const near=()=>ui.sel?foes(ui.sel).filter(e=>inR(ui.sel,dist(e,ui.sel))):[];
+function bar(){const u=ui.sel,play=S.phase==='play';let h;
+  if(tiny())h='<p>Tap a spot to look closer</p>';
+  else if(S.won)h=B('result','How it ended')+B('again','Fight again','go');
+  else if(!play)h=B('begin','Begin the battle','go');
+  else if(S.side!==S.player)h=`<p>${SN[S.side]} turn</p>`;
+  else if(ui.target)h=B('undo','Back')+(near().length>1?B('aim','Next target'):'')+B('hit','Attack','go');
+  else if(ui.placing)h=B('undo','Cancel');
+  else if(u)h=B('undo',ui.moved?'Undo move':'Cancel')+(u.stakes?B('stake','Plant stakes'):'')+B('wait','Wait')+(near().length?B('aim','Attack','go'):'');
+  else{const n=live(S,S.player).filter(x=>!x.acted).length;h=B('dz','Danger','',`aria-pressed="${danger}"`)+(n?B('next','Next fighter'):'')+B('end','End turn',n?'':'go')}
+  $('bar').innerHTML=h}
+/* ---------- pop-ups ---------- */
+const sheet=$('sheet');let tab='field';
+function open(t,h){$('st').textContent=t;$('sb').innerHTML=h;faces($('sb'));if(!sheet.open)sheet.showModal();$('sb').scrollTop=0}
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
+const person=(id)=>{const m=META[id];return`<div><canvas width="168" height="168" data-f="${id}"></canvas><div><h3>${esc(m.name)}</h3><p>${esc(m.bio)}</p><p class="f">${m.inv?'Invented.':esc(m.fate)}</p></div></div>`};
+function rulesSheet(){open('How the field works',`<div class="row"><button data-tab="field" aria-pressed="${tab==='field'}">The ground</button><button data-tab="vs" aria-pressed="${tab==='vs'}">Who fares how</button></div>`+(tab==='field'?`<div class="rules">${RULES}</div>`:'<div class="vs"></div>'));if(tab==='vs')versus()}
 /* ---------- play ---------- */
 const zone=(x,y)=>S.map[y][x]!=='w'&&(S.player==='E'?y>=8:y<=3);
 const foes=u=>live(S).filter(e=>e.side!==u.side);
 function zoneOf(u){const s=new Set();for(const o of reach(S,u).values())if(o.stop)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(inR(u,Math.abs(o.x-x)+Math.abs(o.y-y)))s.add(K(x,y));return s}
 function refresh(){if(danger){ui.dz=new Set();for(const e of live(S,S.player==='E'?'F':'E'))for(const k of zoneOf(e))ui.dz.add(k)}panel();draw()}
 function clear(){ui={};refresh()}
-function pick(u){ui={sel:u,from:{x:u.x,y:u.y},R:reach(S,u),steps:0};ui.tiles=[...ui.R.values()].filter(o=>o.stop);marks();refresh()}
+function pick(u){ui={sel:u,from:{x:u.x,y:u.y},R:reach(S,u),steps:0};ui.tiles=[...ui.R.values()].filter(o=>o.stop);marks();refresh();show(u)}
 function marks(){const u=ui.sel,ts=ui.moved?[{x:u.x,y:u.y}]:ui.tiles;ui.hit=new Set(foes(u).filter(e=>ts.some(o=>inR(u,dist(e,o)))).map(e=>K(e.x,e.y)));
   ui.spot=u.cls==='heal'?live(S,u.side).filter(a=>a!==u&&a.hp<a.mhp&&ts.some(o=>dist(a,o)===1)):null;if(ui.spot&&!ui.spot.length)ui.spot=null}
 async function go(o){const u=ui.sel;u.x=ui.from.x;u.y=ui.from.y;busy=true;const t=ui.tiles;ui.tiles=null;ui.hit=null;ui.spot=null;await walk(u,o);busy=false;ui.moved=true;ui.steps=o.n;ui.all=t;marks();refresh()}
 function undo(){const u=ui.sel;if(!u)return clear();u.x=ui.from.x;u.y=ui.from.y;if(ui.moved||ui.target)pick(u);else clear()}
 function finish(){const u=ui.sel;u.acted=true;u.stood=ui.steps===0;ui={};save();if(S.won)return over();refresh()}
-function over(){ui={};busy=false;save();panel();draw();say('')}
+function over(){try{localStorage.setItem('we-few-fought-'+S.player,'1')}catch{}ui={};busy=false;save();panel();draw();say('');open(S.won.s===S.player?'The day is yours':'The day is lost',result())}
 async function attack(){const{sel:a,target:d,steps}=ui;if(!d||busy)return;busy=true;ui.target=null;ui.hit=ui.tiles=null;await battle(a,d,steps);busy=false;ui.sel=a;finish()}
 async function tap(x,y){if(busy||S.won||!inb(x,y))return;const u=at(S,x,y);
   if(S.phase==='deploy'){if(ui.sel){const a=ui.sel,ok=zone(x,y)&&!(a.cls==='horse'&&S.map[y][x]==='s');if(u&&u!==a&&u.side===a.side){if(!(u.cls==='horse'&&S.map[a.y][a.x]==='s')){[a.x,a.y,u.x,u.y]=[u.x,u.y,a.x,a.y]}}else if(!u&&ok){a.x=x;a.y=y}ui={}}else ui=u&&u.side===S.player?{sel:u}:{};panel();draw();return}
@@ -416,23 +516,60 @@ async function enemy(){const G=S;busy=true;ui={};refresh();await wait(350);
     if(t.heal)await doHeal(u,t.heal);else if(t.t){ui.target=null;await battle(u,t.t,t.o.n);panel()}draw();if(t.t||t.heal)await wait(140)}
   busy=false;if(S.won)return over();next()}
 function next(){const l=endSide(S);ui={};save();if(S.won)return over();refresh();if(l)say('Anthony of Brabant gallops in late, wearing a trumpeter’s banner for a surcoat.');if(S.side!==S.player)enemy();else if(!l)say(`Turn ${S.turn}. ${S.turn===LAST?'Last light.':''}`)}
-function fresh(p){S=newGame(p);ui={};vis={};floats=[];busy=false;say('');paint();save();panel();draw()}
+function fresh(p){if(sheet.open)sheet.close();S=newGame(p);ui={};vis={};floats=[];busy=false;say('');paint();save();const l=leader();centre(l.x,l.y);panel();draw()}
 const pack=()=>{const c=JSON.parse(JSON.stringify(S));if(ui.sel&&ui.from&&c.phase==='play'){const u=c.units.find(u=>u.id===ui.sel.id);if(u&&!u.acted){u.x=ui.from.x;u.y=ui.from.y}}return c};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch{}}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.side)return fresh(b.dataset.side);
-  const A={begin(){S.phase='play';ui={};save();refresh();say('');if(S.side!==S.player)enemy();else say('Turn 1. The French are waiting. Let them come, or provoke them with arrows.')},hit:attack,undo,wait(){finish()},end(){if(ui.sel)undo();if(!busy){ui={};next()}},dz(){danger=!danger;refresh()},sc(){scenes={all:'mine',mine:'off',off:'all'}[scenes];try{localStorage.setItem('we-few-scenes',scenes)}catch{}panel()},bg(){big=!big;try{localStorage.setItem('we-few-big',big?'1':'')}catch{}size();panel()},tr(){terr=!terr;paint();panel();draw()},again(){if(S.won||b.dataset.sure)return fresh(S.player);b.dataset.sure=1;b.textContent='Lose this battle and restart?'},swap(){fresh(S.player==='E'?'F':'E')},
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.vs){vsT=b.dataset.vs;return versus()}if(b.dataset.tab){tab=b.dataset.tab;return rulesSheet()}if(b.dataset.side)return fresh(b.dataset.side);
+  const A={begin(){S.phase='play';try{if(!localStorage.getItem('we-few-fought-'+S.player))S.plan[S.player==='E'?'F':'E']=S.player==='E'?'rush':'hold'}catch{}ui={};save();refresh();say('');if(S.side!==S.player)enemy();else say('Turn 1. The French are waiting. Let them come, or provoke them with arrows.')},hit:attack,undo,wait(){finish()},end(){if(!b.dataset.sure&&live(S,S.player).every(u=>!u.acted)){b.dataset.sure=1;b.textContent='Nobody has acted. End?';return}if(ui.sel)undo();ui={};next()},
+    aim(){const t=near(),i=t.indexOf(ui.target);if(i<0)t.sort((a,c)=>value(S,ui.sel,c,ui.sel)-value(S,ui.sel,a,ui.sel));ui.target=t[(i+1)%t.length];refresh();show(ui.sel,ui.target)},
+    next(){const l=live(S,S.player).filter(u=>!u.acted),i=l.findIndex(u=>u.id===lastPick);const u=l[(i+1)%l.length];if(u){lastPick=u.id;pick(u)}},
+    zoom(){if(whole())zoomTo(CLOSE,(ui.sel||leader()).x,(ui.sel||leader()).y);else zoomTo(FIT,W/2-.5,H/2-.5)},
+    rules:rulesSheet,close(){sheet.close()},result(){open(S.won.s===S.player?'The day is yours':'The day is lost',result())},
+    menu(){open('More','<div class="row">'+tools()+'</div>')},
+    people(){open('The people, and what became of them',`<div class="cast">${[...DATA,LATE].map(d=>person(d[0])).join('')}</div>`)},
+    who(){open('Who they were',`<div class="cast">${person(b.dataset.u)}</div><div class="row">${B('people','Everyone on the field')}</div>`)},dz(){danger=!danger;refresh()},sc(){scenes={all:'mine',mine:'off',off:'all'}[scenes];try{localStorage.setItem('we-few-scenes',scenes)}catch{}panel();if(sheet.open)A.menu()},tr(){terr=!terr;if(sheet.open)sheet.close();paint();panel();draw()},again(){if(S.won||b.dataset.sure)return fresh(S.player);b.dataset.sure=1;b.textContent='Lose this battle and restart?'},swap(){fresh(S.player==='E'?'F':'E')},
     stake(){const u=ui.sel;ui.target=null;ui.placing=true;ui.tiles=ui.hit=null;ui.spot=D4.map(([a,b])=>({x:u.x+a,y:u.y+b})).filter(o=>inb(o.x,o.y)&&!at(S,o.x,o.y)&&'.m'.includes(S.map[o.y][o.x]));if(!ui.spot.length){ui.placing=false;marks();say('No room beside this archer for stakes.')}refresh()}};
-  if(!busy||b.id==='dz'||b.id==='tr'||b.id==='sc'||b.id==='bg'&&stage.hidden)A[b.id]?.()});
-cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();cur=null;tap(Math.floor((e.clientX-r.left)/T),Math.floor((e.clientY-r.top)/T))});
-cv.addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();cur=cur||{x:5,y:9};const x=cur.x+d[0],y=cur.y+d[1];if(inb(x,y))cur={x,y};draw()}else if((e.key==='Enter'||e.key===' ')&&cur){e.preventDefault();tap(cur.x,cur.y)}else if(e.key==='Escape'&&!busy&&S.phase==='play')undo()});
+  const a=b.dataset.a;if(!busy||['dz','tr','sc','rules','close','menu','people','who'].includes(a)||a==='zoom'&&stage.hidden)A[a]?.()});
+/* drag to look around, pinch to zoom, tap to play */
+const touch=new Map();let dragged=false,down=null;
+const mid=()=>{const p=[...touch.values()],b=cv.getBoundingClientRect();return{x:p.reduce((s,o)=>s+o.x,0)/p.length-b.left,y:p.reduce((s,o)=>s+o.y,0)/p.length-b.top,d:p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0}};
+cv.addEventListener('pointerdown',e=>{if(e.button)return;if(!touch.size)dragged=false;touch.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch{}down=mid()});
+cv.addEventListener('pointermove',e=>{if(!touch.has(e.pointerId))return;touch.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=mid();if(!dragged&&touch.size<2&&Math.hypot(m.x-down.x,m.y-down.y)<9)return;dragged=true;
+  cam.x-=m.x-down.x;cam.y-=m.y-down.y;if(m.d&&down.d){const z=whole();zoomAt(T*m.d/down.d,m.x,m.y);if(z!==whole()){zoomLabel();bar()}}else clampCam();down=m;draw()});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{touch.delete(e.pointerId);if(touch.size)down=mid()});
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const b=cv.getBoundingClientRect();zoomAt(T*Math.exp(-e.deltaY*.01),e.clientX-b.left,e.clientY-b.top);zoomLabel();bar();draw()},{passive:false});
+cv.addEventListener('click',e=>{if(dragged)return;const b=cv.getBoundingClientRect(),x=Math.floor((e.clientX-b.left+cam.x)/T),y=Math.floor((e.clientY-b.top+cam.y)/T);cur=null;if(tiny())return inb(x,y)&&zoomTo(CLOSE,x,y);tap(x,y)});
+cv.addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();cur=cur||{x:5,y:9};const x=cur.x+d[0],y=cur.y+d[1];if(inb(x,y))cur={x,y};draw();show(cur)}else if((e.key==='Enter'||e.key===' ')&&cur){e.preventDefault();tap(cur.x,cur.y)}else if(e.key==='Escape'&&!busy&&S.phase==='play')undo()});
 addEventListener('resize',size);
-$('rules').innerHTML=[['Mud wins battles','Each muddy tile costs armoured men and horses two steps. While they stand in it they hit less, dodge less, and quicker fighters strike them twice.'],['Stakes stop horses','A horse cannot enter stakes, and attacking someone who stands in them costs the rider 6 health. Each archer carries one more bundle to plant.'],['Horses need a run-up','A rider who moves 3 or more tiles and ends on firm ground charges for +5 damage. Arrows do +5 to horses, so archers in the open are in a race.'],['Arrows wear armour down','Longbows reach 3 tiles but barely dent plate. Beside a bogged knight, archers drop the bow and swing a mallet for +4.'],['Hold a line, don’t pack a crowd','One or two allies beside you: +10 hit. Three or more and there’s no room to swing: −20 hit. This is what undid the French.'],['Catch them between you','Attack with an ally on the exact opposite side of the target for +3 damage.']].map(r=>`<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
-$('cast').innerHTML=[...DATA,LATE].map(d=>`<div><canvas width="168" height="168" data-f="${d[0]}"></canvas><div><h3>${d[1]}</h3><p>${d[10]}</p><p class="f">${d[12]?'Invented.':d[11]}</p></div></div>`).join('');faces($('cast'));
+const RULES=[
+['Mud wins battles','Each muddy tile costs armoured men and horses two steps. While they stand in it they hit less, dodge less, and quicker fighters strike them twice. Archers and crossbowmen cross it as if it were dry.'],
+['Stakes stop horses','A horse cannot enter stakes, and attacking someone who stands in them costs the rider 6 health. They shelter only the man standing there, and he has to leave them to chase anyone. Each archer carries one more bundle to plant.'],
+['Horses need a run-up','A rider who moves 3 or more tiles and ends on firm ground charges for +5 damage. Arrows do +5 to horses, so no archer can afford to ignore one.'],
+['An archer has one shot','Everyone acts once a turn, and a bow can only point at one man. Who it points at is worth thinking about, whichever end of it you’re on.'],
+['Arrows wear armour down','Longbows reach 3 tiles but barely dent plate. Beside a bogged knight, archers drop the bow and swing a mallet for +4. On firm ground, a knight beside an archer is a different story.'],
+['The woods keep secrets','Armoured men move slowly among trees, but arrows from 3 tiles away rarely find them. From 2 tiles or less, arrows fly as usual. Archers and crossbowmen get no shelter there, and horses cannot enter.'],
+['Hold a line, don’t pack a crowd','One or two allies beside you: +10 hit. Three or more and there’s no room to swing: −20 hit. A narrow way makes a crowd of any army.'],
+['Catch them between you','Attack with an ally on the exact opposite side of the target for +3 damage. A man who steps out of his line leaves room on both sides of himself.'],
+['A bolt ignores good armour','Crossbows halve the armour they hit from a distance, and reach as far as a longbow. Up close, a crossbowman is nearly helpless.'],
+['Men fight for a leader','Within 2 tiles of Henry or d’Albret, their men gain +10 hit and +1 damage. Where a leader stands is where the line is strongest, and where the enemy most wants to be.'],
+['The day is short','Dusk after turn 10 belongs to the English. Brabant reaches the French on turn 4. Patience helps both sides, but not equally, and not for ever.']].map(r=>`<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
+$('rules').innerHTML=RULES;
+/* matchup chart, worked out by the same rules the battle uses */
+let vsT='.';
+function versus(){const names={foot:'Man-at-arms',bow:'Longbow',xbow:'Crossbow',horse:'Knight'},C=Object.keys(names),
+  rows=[['foot',1,'Man-at-arms'],['horse',1,'Knight, charging'],['bow',1,'Longbowman, up close'],['bow',2,'Longbowman, 2 tiles off'],['xbow',1,'Crossbowman, up close'],['xbow',2,'Crossbowman, 2 tiles off']],
+  avg=z=>z.n?z.dmg*z.n*z.hit/100:0,
+  cell=(a,g,d)=>{if(d==='horse'&&(vsT==='w'||vsT==='s'))return'<td class="soft">Can’t go there</td>';
+    const A=mk(['a','','E',a,0,0,{},'','',null]),D=mk(['d','','F',d,0,0,{},'','',null]);Object.assign(A,{x:5,y:5+g});Object.assign(D,{x:5,y:5});
+    const m=MAP0.map(()=>[...'............']);m[5][5]=vsT;const f=forecast({units:[A,D],map:m},A,D,undefined,a==='horse'?4:0),x=avg(f.a),y=avg(f.b)+f.spike;
+    return`<td class="${x>=y*1.5+1?'up':y>=x*1.5+1?'dn':''}"><b>${x.toFixed(0)}</b><span class="lg"> dealt, </span><span class="sl"> / </span><b>${y.toFixed(0)}</b><span class="lg"> taken</span></td>`};
+  document.querySelectorAll('.vs').forEach(v=>v.innerHTML=`<h3>Who fares how against whom</h3><p>Average damage from one attack between ordinary fighters, attacking from open ground. Names, leaders and allies change it.<span class="sl"> Shown as dealt / taken.</span></p><div class="row">${[['.','On open ground'],['m','In mud'],['w','In the woods'],['s','At the stakes']].map(t=>`<button data-vs="${t[0]}" aria-pressed="${vsT===t[0]}">${t[1]}</button>`).join('')}</div><div class="tbl"><table><thead><tr><th>Attacker</th>${C.map(c=>`<th><span class="lg">Against </span>${names[c]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${r[2]}</th>${C.map(c=>cell(r[0],r[1],c)).join('')}</tr>`).join('')}</tbody></table></div>`)}
+versus();
 try{scenes=localStorage.getItem('we-few-scenes')||'all'}catch{}
-function start(d){let s=d&&d.units?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s&&s.units&&s.map){S=s;MAP0.forEach((l,y)=>[...l].forEach((t,x)=>{if(t==='m'&&S.map[y][x]==='.')S.map[y][x]='m'}))}size();panel();if(S.phase==='play'&&!S.won&&S.side!==S.player)enemyResume()}
+function start(d){let s=d&&d.units?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s&&s.units&&s.map){S=s;S.plan=S.plan||{E:'hold',F:'rush'};MAP0.forEach((l,y)=>[...l].forEach((t,x)=>{if(t==='m'&&S.map[y][x]==='.')S.map[y][x]='m'}))}size();panel();if(S.phase==='play'&&!S.won&&S.side!==S.player)enemyResume()}
 function enemyResume(){for(const u of live(S,S.side))u.acted=false;enemy()}
 start();
-window.__wf={scene,get S(){return S},tap,get ui(){return ui},get busy(){return busy}};
+window.__wf={scene,get S(){return S},tap,get ui(){return ui},get busy(){return busy},cam,get T(){return T},show};
 }
 </script>
 </body>
